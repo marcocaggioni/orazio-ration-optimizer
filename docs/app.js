@@ -28,6 +28,7 @@ const I18N = {
     perDay: "al giorno", totalCost: "Costo minimo",
     colIngredient: "Ingrediente", colKg: "kg/giorno", colCost: "Costo",
     nutrientCheck: "Verifica dei nutrienti", total: "Totale", boundCol: "Vincolo",
+    chartTitle: "Composizione della razione", chartEmpty: "Ottimizza la razione per vedere il grafico a torta della composizione.",
     infeasible: "Il problema è insolubile con questi vincoli — come diceva il programma del 1986: «IL PROBLEMA E' INSOLUBILE». Allenta qualche vincolo e riprova.",
     reqLabels: { SS: "SSI (ingestione SS)", UFL: "UFL", PG: "PG (proteina)", FG: "FG (fibra)" },
     nutrientNames: { SS: "SS — sostanza secca", PG: "PG — proteina grezza", FG: "FG — fibra grezza", UFL: "UFL — energia" },
@@ -61,6 +62,7 @@ const I18N = {
     perDay: "per day", totalCost: "Minimum cost",
     colIngredient: "Ingredient", colKg: "kg/day", colCost: "Cost",
     nutrientCheck: "Nutrient check", total: "Total", boundCol: "Constraint",
+    chartTitle: "Ration composition", chartEmpty: "Optimize the ration to see the pie chart of its composition.",
     infeasible: "The problem is infeasible with these constraints — as the 1986 program put it: “IL PROBLEMA E' INSOLUBILE”. Loosen a constraint and try again.",
     reqLabels: { SS: "DMI (dry-matter intake)", UFL: "UFL (energy)", PG: "PG (protein)", FG: "FG (fibre)" },
     nutrientNames: { SS: "SS — dry matter", PG: "PG — crude protein", FG: "FG — crude fibre", UFL: "UFL — energy" },
@@ -250,6 +252,56 @@ async function solve() {
   }
 }
 
+/* Distinct colour per ingredient (stable by position in the
+   ingredient list, so an ingredient keeps its colour between
+   solves). Hand-rolled SVG donut — no chart dependency needed
+   for one pie. */
+const PALETTE = ["#4a7c2f", "#e3a72f", "#8a5a2b", "#c96f2e", "#5b8e7d",
+  "#bc4749", "#386641", "#f2cc8f", "#6d597a", "#118ab2", "#ef476f",
+  "#ffd166", "#06d6a0", "#9b5de5", "#f15bb5", "#00bbf9"];
+const ingredientColor = (ing) =>
+  PALETTE[Math.max(0, state.ingredients.indexOf(ing)) % PALETTE.length];
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function pieChart(rows, totalKg) {
+  if (!rows.length || !(totalKg > 0)) {
+    return `<p class="hint">${t().chartEmpty}</p>`;
+  }
+  const cx = 110, cy = 110, r = 100, rIn = 55;
+  const pt = (radius, angle) =>
+    `${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`;
+  let angle = -Math.PI / 2;
+  const slices = rows.map((row) => {
+    const frac = row.kg / totalKg;
+    const start = angle;
+    angle += frac * 2 * Math.PI;
+    const label = `${escapeHtml(ingredientLabel(row.ing))}: ${fmt(row.kg)} kg (${fmt(100 * frac, 1)}%)`;
+    const color = ingredientColor(row.ing);
+    if (rows.length === 1) {
+      return `<circle cx="${cx}" cy="${cy}" r="${(r + rIn) / 2}" fill="none"
+        stroke="${color}" stroke-width="${r - rIn}"><title>${label}</title></circle>`;
+    }
+    const large = frac > 0.5 ? 1 : 0;
+    const d = `M ${pt(r, start)} A ${r},${r} 0 ${large} 1 ${pt(r, angle)} ` +
+      `L ${pt(rIn, angle)} A ${rIn},${rIn} 0 ${large} 0 ${pt(rIn, start)} Z`;
+    return `<path d="${d}" fill="${color}" stroke="#fffdf7" stroke-width="2"><title>${label}</title></path>`;
+  }).join("");
+  const legend = rows.map((row) => `
+    <li><span class="swatch" style="background:${ingredientColor(row.ing)}"></span>
+      ${escapeHtml(ingredientLabel(row.ing))} — ${fmt(row.kg)} kg (${fmt(100 * row.kg / totalKg, 1)}%)</li>`).join("");
+  return `
+    <h3>${t().chartTitle}</h3>
+    <div class="pie-wrap">
+      <svg class="pie" viewBox="0 0 220 220" role="img" aria-label="${t().chartTitle}">
+        ${slices}
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="pie-total">${fmt(totalKg, 1)} kg</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" class="pie-perday">${t().perDay}</text>
+      </svg>
+      <ul class="pie-legend">${legend}</ul>
+    </div>`;
+}
+
 function renderResult(res) {
   const box = $("#result");
   if (!res || !res.feasible) {
@@ -263,7 +315,7 @@ function renderResult(res) {
   const bars = rows.map((r) => `
     <div class="bar-row">
       <span>${ingredientLabel(r.ing)}</span>
-      <span class="bar-track"><span class="bar-fill" style="display:block;width:${(100 * r.kg / maxKg).toFixed(1)}%"></span></span>
+      <span class="bar-track"><span class="bar-fill" style="display:block;width:${(100 * r.kg / maxKg).toFixed(1)}%;background:${ingredientColor(r.ing)}"></span></span>
       <span>${fmt(r.kg)} kg · ${fmt(r.kg * r.ing.price, 0)}</span>
     </div>`).join("");
   const checks = state.constraints.map((c) => {
@@ -276,6 +328,7 @@ function renderResult(res) {
   box.innerHTML = `
     <p class="total-cost">${t().totalCost}: ${fmt(res.result, 0)} ${t().perDay}
       <small>(${fmt(totalKg)} kg)</small></p>
+    ${pieChart(rows, totalKg)}
     ${bars}
     <h3>${t().nutrientCheck}</h3>
     <table><thead><tr><th>${t().nutrient}</th><th>${t().total}</th>
@@ -321,4 +374,4 @@ $("#reset").addEventListener("click", () => {
 $("#solve").addEventListener("click", solve);
 
 applyLanguage();
-$("#result").innerHTML = `<p class="hint">${t().solve} ↓</p>`;
+$("#result").innerHTML = `<p class="hint">${t().chartEmpty} ${t().solve} ↑</p>`;
