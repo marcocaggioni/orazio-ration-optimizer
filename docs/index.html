@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orazio — Least-Cost Dairy Ration Optimizer</title>
+<meta name="description" content="Claudio Caggioni's 1986 QBasic least-cost ration program, revived as a modern bilingual web tool.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="lang-switch" role="group" aria-label="Language / Lingua">
+    <button id="lang-it" type="button">🇮🇹 IT</button>
+    <button id="lang-en" type="button">🇬🇧 EN</button>
+  </div>
+  <h1>🐄 Orazio</h1>
+  <p class="subtitle" data-i18n="subtitle"></p>
+  <p class="story" data-i18n="story"></p>
+</header>
+
+<main>
+  <section class="card" id="cow-card">
+    <h2 data-i18n="cowTitle"></h2>
+    <p class="hint" data-i18n="cowHint"></p>
+    <div class="grid3">
+      <label><span data-i18n="weight"></span><input id="cow-weight" type="number" step="any" value="600"></label>
+      <label><span data-i18n="milk"></span><input id="cow-milk" type="number" step="any" value="30"></label>
+      <label><span data-i18n="fat"></span><input id="cow-fat" type="number" step="any" value="3.5"></label>
+    </div>
+    <div id="requirements" class="req"></div>
+    <button id="apply-req" type="button" data-i18n="applyReq"></button>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="constraintsTitle"></h2>
+    <p class="hint" data-i18n="constraintsHint"></p>
+    <table id="constraints-table">
+      <thead><tr>
+        <th data-i18n="nutrient"></th><th data-i18n="sense"></th>
+        <th data-i18n="bound"></th><th data-i18n="unit"></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="ingredientsTitle"></h2>
+    <p class="hint" data-i18n="ingredientsHint"></p>
+    <div class="table-wrap">
+    <table id="ingredients-table">
+      <thead><tr>
+        <th data-i18n="ingredient"></th><th data-i18n="price"></th>
+        <th>SS</th><th>PG</th><th>FG</th><th>UFL</th>
+        <th data-i18n="minKg"></th><th data-i18n="maxKg"></th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <button id="add-ingredient" type="button" data-i18n="addIngredient"></button>
+    <button id="reset" type="button" data-i18n="reset"></button>
+  </section>
+
+  <section class="card result-card">
+    <h2 data-i18n="resultTitle"></h2>
+    <button id="solve" type="button" class="primary" data-i18n="solve"></button>
+    <div id="result"></div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer"></p>
+  <p><a href="https://github.com/marcocaggioni/orazio-ration-optimizer">github.com/marcocaggioni/orazio-ration-optimizer</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
