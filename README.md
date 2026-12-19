@@ -76,6 +76,20 @@ his original formulas and applied to the constraints with one click.
 Everything is editable in the browser; solving is lazy-loaded so the
 page opens instantly and Python/SciPy download on first Solve.
 
+## Notebook Jupyter / Jupyter notebooks
+
+Cinque notebook bilingui (0 panoramica, 1 fabbisogni, 2 ottimizzazione
+1986 vs HiGHS, 3 stabilità, 4 report PDF) girano nel browser con
+JupyterLite: https://marcocaggioni.github.io/orazio-ration-optimizer/lite/lab/index.html?path=00-panoramica-overview.ipynb
+Un unico `notebooks/ration.json` (schema in `notebooks/SCHEMA.md`) fluisce
+da notebook a notebook ed è modificabile nel file browser.
+
+*Five bilingual notebooks (0 overview, 1 requirements, 2 optimization
+1986 vs HiGHS, 3 stability, 4 PDF report) run in the browser via
+JupyterLite (link above). One `notebooks/ration.json` (schema in
+`notebooks/SCHEMA.md`) flows notebook to notebook and is editable in
+the file browser.*
+
 ## Credits and license
 
 Original program © **Claudio Caggioni** (1986), preserved in
