@@ -4,9 +4,7 @@
 
 ## 🇮🇹 Per Claudio
 
-Ciao Babbo,
-
-nel 1986 hai scritto `orazio3.bas`: un programma in QBasic, per
+nel 1986 Claudio ha scritto `orazio3.bas`: un programma in QBasic, per
 l'Associazione Italiana Allevatori, che formulava la razione più
 economica per le vacche da latte con la programmazione lineare —
 il metodo del simplesso a due fasi, scritto a mano, riga per riga,
@@ -14,22 +12,21 @@ con le «costrizioni» di tipo `<` e `>`, i coefficienti tecnici, i
 prezzi, i costi marginali e persino l'analisi di stabilità della
 soluzione.
 
-Quarant'anni dopo mi hai mandato la cartella `qb45i` con quel codice.
-L'ho data al mio assistente AI (Muse) e gli ho chiesto di
-riportarla in vita. Questo repository è il risultato: il tuo codice
+Quarant'anni dopo abbiamo utilizzato quel codice, con l'aiuto di Muse e per riportarlo in vita. 
+Questo repository è il risultato: il codice
 originale è conservato parola per parola in [`legacy/`](legacy/),
 e sopra la stessa matematica gira ora uno strumento web moderno,
 bilingue italiano/inglese, che chiunque può aprire dal browser.
 
-L'esempio precaricato è il tuo file salvato `NVIT30.ORA`: una vacca
-di 600 kg, 30 litri di latte al 3,5% di grasso. Le tue formule dei
+L'esempio precaricato è il file `NVIT30.ORA`: una vacca
+di 600 kg, 30 litri di latte al 3,5% di grasso. Le formule dei
 fabbisogni (SSI, UFL, PG, FG) sono ancora lì, identiche. La razione
 ottimale che trova oggi — silomais 25 kg, mais 4,5 kg, cotone
 2,14 kg, soia 2,03 kg, polpe 2 kg, girasole 1,5 kg, paglia 2,2 kg,
 costo minimo 5.958 (lire) al giorno — è la stessa che avrebbe
-trovato il tuo programma in una finestra DOS.
+trovato il programma in una finestra DOS.
 
-La matematica era già giusta nel 1986. È cambiata solo la finestra.
+La matematica e la stessa del 1986. È cambiata solo l'interfaccia.
 
 — Marco
 
@@ -46,8 +43,7 @@ calculator (dry-matter intake, energy in UFL, crude protein and
 fibre from body weight, milk yield and fat %), and even an
 energy-estimation routine for feeds from their chemical composition.
 
-In December 2026 Claudio emailed his son Marco the old `qb45i`
-folder. Marco asked his AI assistant to revive it as a modern tool.
+In December 2026 we revive it as a modern tool.
 This repository is that revival:
 
 - [`legacy/`](legacy/) — Claudio's original BASIC sources, preserved
