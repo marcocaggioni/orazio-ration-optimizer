@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "nvit30",
+    "title_it": "NVIT30 — vacca 600 kg, 30 L, 3,5% grasso",
+    "title_en": "NVIT30 — 600 kg cow, 30 L, 3.5% fat",
+    "source": "legacy/examples/NVIT30.ORA (Claudio Caggioni, 1986)",
+    "currency_note_it": "prezzi presumibilmente in lire/kg",
+    "currency_note_en": "prices presumably in lire/kg",
+    "created_by": "notebooks 0-4, orazio-ration-optimizer"
+  },
+  "cow": {
+    "weight_kg": 600,
+    "milk_l_per_day": 30,
+    "fat_pct": 3.5
+  },
+  "requirements": {
+    "dry_matter_max_kg": 20.3,
+    "crude_protein_min_kg": 3.1,
+    "crude_fibre_min_kg": 3.45,
+    "energy_min_ufl": 18.7,
+    "mcal": 32.4,
+    "formula_source": "orazio3.bas lines 6120-6200"
+  },
+  "ingredients": [
+    {
+      "id": "SM",
+      "name_it": "silomais",
+      "name_en": "corn silage",
+      "price_per_kg": 70,
+      "coefficients": {
+        "SS": 0.32,
+        "PG": 0.027,
+        "FG": 0.066,
+        "UFL": 0.28
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 25
+    },
+    {
+      "id": "PG",
+      "name_it": "paglia (?)",
+      "name_en": "straw (?)",
+      "price_per_kg": 120,
+      "coefficients": {
+        "SS": 0.9,
+        "PG": 0.038,
+        "FG": 0.351,
+        "UFL": 0.35
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 2.2
+    },
+    {
+      "id": "MA",
+      "name_it": "mais",
+      "name_en": "corn",
+      "price_per_kg": 250,
+      "coefficients": {
+        "SS": 0.71,
+        "PG": 0.064,
+        "FG": 0.018,
+        "UFL": 0.85
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 4.5
+    },
+    {
+      "id": "OR",
+      "name_it": "orzo",
+      "name_en": "barley",
+      "price_per_kg": 370,
+      "coefficients": {
+        "SS": 0.86,
+        "PG": 0.099,
+        "FG": 0.039,
+        "UFL": 0.93
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": null
+    },
+    {
+      "id": "SO",
+      "name_it": "soia",
+      "name_en": "soybean meal",
+      "price_per_kg": 420,
+      "coefficients": {
+        "SS": 0.91,
+        "PG": 0.441,
+        "FG": 0.063,
+        "UFL": 0.88
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": null
+    },
+    {
+      "id": "GI",
+      "name_it": "girasole",
+      "name_en": "sunflower meal",
+      "price_per_kg": 260,
+      "coefficients": {
+        "SS": 0.89,
+        "PG": 0.32,
+        "FG": 0.203,
+        "UFL": 0.71
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 1.5
+    },
+    {
+      "id": "PB",
+      "name_it": "polpe di bietola",
+      "name_en": "beet pulp",
+      "price_per_kg": 290,
+      "coefficients": {
+        "SS": 0.91,
+        "PG": 0.091,
+        "FG": 0.184,
+        "UFL": 0.82
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 2
+    },
+    {
+      "id": "M21",
+      "name_it": "integratore (?)",
+      "name_en": "supplement (?)",
+      "price_per_kg": 360,
+      "coefficients": {
+        "SS": 0.87,
+        "PG": 0.178,
+        "FG": 0.109,
+        "UFL": 0.82
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": null
+    },
+    {
+      "id": "CO",
+      "name_it": "cotone",
+      "name_en": "cottonseed",
+      "price_per_kg": 465,
+      "coefficients": {
+        "SS": 0.93,
+        "PG": 0.231,
+        "FG": 0.167,
+        "UFL": 1.22
+      },
+      "min_kg_per_day": 0,
+      "max_kg_per_day": 3
+    }
+  ],
+  "constraints": [
+    {
+      "id": "SS",
+      "nutrient": "SS",
+      "name_it": "sostanza secca",
+      "name_en": "dry matter",
+      "sense": "<=",
+      "bound": 20.3,
+      "unit": "kg/day"
+    },
+    {
+      "id": "PG",
+      "nutrient": "PG",
+      "name_it": "proteina grezza",
+      "name_en": "crude protein",
+      "sense": ">=",
+      "bound": 3.1,
+      "unit": "kg/day"
+    },
+    {
+      "id": "FG",
+      "nutrient": "FG",
+      "name_it": "fibra grezza",
+      "name_en": "crude fibre",
+      "sense": ">=",
+      "bound": 3.45,
+      "unit": "kg/day"
+    },
+    {
+      "id": "UFL",
+      "nutrient": "UFL",
+      "name_it": "energia",
+      "name_en": "energy",
+      "sense": ">=",
+      "bound": 18.7,
+      "unit": "UFL/day"
+    }
+  ],
+  "solution": null,
+  "sensitivity": null
+}
