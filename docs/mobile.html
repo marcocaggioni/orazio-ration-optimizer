@@ -30,6 +30,17 @@
   button.primary { width:100%; min-height:72px; font-size:1.35rem; font-weight:700;
     color:#fff; background:var(--green); border:0; border-radius:18px; }
   button.primary:active { filter:brightness(1.15); }
+  button.secondary { width:100%; min-height:64px; margin-top:14px; font-size:1.2rem;
+    font-weight:700; color:var(--green); background:var(--paper);
+    border:3px solid var(--green); border-radius:18px; }
+  button.secondary:disabled { opacity:.4; border-color:var(--line); color:var(--ink); }
+  button.secondary:active:not(:disabled) { filter:brightness(1.05); }
+  #analysis-panel h3 { margin:1.2em 0 .2em; }
+  #analysis-panel table { width:100%; border-collapse:collapse; font-size:.98rem;
+    font-variant-numeric: tabular-nums; }
+  #analysis-panel th, #analysis-panel td { text-align:right; padding:8px 4px;
+    border-bottom:1px solid var(--line); }
+  #analysis-panel th:first-child, #analysis-panel td:first-child { text-align:left; }
   .total-cost { font-size:1.5rem; font-weight:700; text-align:center; }
   .bar-row { display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin:12px 0;
     font-size:1.05rem; }
@@ -78,10 +89,12 @@
   </section>
 
   <button id="solve" type="button" class="primary" data-i18n="solve"></button>
+  <button id="analysis" type="button" class="secondary" data-i18n="analysis" disabled></button>
 
   <section class="card" id="result-card">
     <h2 data-i18n="resultTitle"></h2>
     <div id="result"></div>
+    <div id="analysis-panel"></div>
   </section>
 
   <section class="card">
@@ -115,6 +128,25 @@ const I18N = {
     reqTitle: "Fabbisogni (formule di Claudio)",
     reqHint: "Ingredienti e prezzi dell'esempio NVIT30 di Claudio (prezzi presumibilmente in lire/kg). Per modificare ingredienti e prezzi usa l'app web completa.",
     solve: "🥛 Ottimizza la razione",
+    analysis: "📐 Analisi della soluzione",
+    analysisTitle: "📐 Analisi della soluzione — prezzi ombra",
+    analysisHint: "Le tre analisi del programma originale del 1986, calcolate sulla soluzione ottimale qui sopra. Se muovi gli slider, ottimizza di nuovo prima di leggerle.",
+    entryTitle: "1 · Prezzo soglia per l'ingresso nella soluzione",
+    entryHint: "Ingredienti fuori dalla razione: se il prezzo scende sotto la soglia, l'ingrediente comincia a entrare nella razione ottimale (schermata «ANALISI DELLA SOLUZIONE»).",
+    entryNone: "Nessun ingrediente è fuori dalla razione.",
+    rangeTitle: "2 · Intervallo di stabilità dei prezzi",
+    rangeHint: "Ingredienti nella razione: finché il prezzo resta tra «diminuisce fino a» e «aumenta fino a», la composizione ottimale non cambia (voce 8 del menu originale, AUMENTA/DIMINUISCE).",
+    shadowTitle: "3 · Costi marginali dei vincoli (prezzi ombra)",
+    shadowHint: "Quanto aumenterebbe il costo giornaliero stringendo ciascun vincolo di un'unità (la sezione «COSTI MARGINALI» del programma originale). Zero = vincolo non attivo, con margine.",
+    colIngredient: "Ingrediente", colCurrentPrice: "Prezzo /kg",
+    colThreshold: "Entra sotto /kg",
+    colDecreasesTo: "Diminuisce fino a", colIncreasesTo: "Aumenta fino a",
+    colNutrient: "Nutriente", colTotal: "Totale", colBound: "Vincolo",
+    colShadow: "Costo marg. /unità", colStatus: "Stato",
+    binding: "attivo", slack: "con margine",
+    analysisStale: "Gli slider sono cambiati dopo l'ultima ottimizzazione: tocca «Ottimizza la razione» e poi di nuovo «Analisi della soluzione».",
+    computingAnalysis: "⏳ Calcolo l'analisi della soluzione…",
+    nutrientNames: { SS: "SS — sostanza secca", PG: "PG — proteina grezza", FG: "FG — fibra grezza", UFL: "UFL — energia" },
     resultTitle: "La razione ottimale",
     moreTitle: "Altri modi di usare Orazio",
     webLink: "App web completa", mapLink: "La mappa dei cinque modi",
@@ -140,6 +172,25 @@ const I18N = {
     reqTitle: "Requirements (Claudio's formulas)",
     reqHint: "Ingredients and prices from Claudio's NVIT30 example (prices presumably in lire/kg). To edit ingredients and prices, use the full web app.",
     solve: "🥛 Optimize the ration",
+    analysis: "📐 Analysis of the solution",
+    analysisTitle: "📐 Analysis of the solution — shadow prices",
+    analysisHint: "The three analyses from the original 1986 program, computed on the optimal solution above. If you move the sliders, optimize again before reading them.",
+    entryTitle: "1 · Entry threshold prices",
+    entryHint: "Ingredients left out of the ration: if the price falls below the threshold, the ingredient starts entering the optimal ration (the “ANALISI DELLA SOLUZIONE” screen).",
+    entryNone: "No ingredient is left out of the ration.",
+    rangeTitle: "2 · Price stability ranges",
+    rangeHint: "Ingredients in the ration: as long as the price stays between “decreases to” and “increases to”, the optimal composition does not change (original menu item 8, AUMENTA/DIMINUISCE).",
+    shadowTitle: "3 · Marginal costs of the constraints (shadow prices)",
+    shadowHint: "How much the daily cost would rise if each constraint were tightened by one unit (the “COSTI MARGINALI” section of the original program). Zero = constraint not binding, with slack.",
+    colIngredient: "Ingredient", colCurrentPrice: "Price /kg",
+    colThreshold: "Enters below /kg",
+    colDecreasesTo: "Decreases to", colIncreasesTo: "Increases to",
+    colNutrient: "Nutrient", colTotal: "Total", colBound: "Constraint",
+    colShadow: "Marginal cost /unit", colStatus: "Status",
+    binding: "binding", slack: "slack",
+    analysisStale: "The sliders changed after the last optimization: tap “Optimize the ration”, then “Analysis of the solution” again.",
+    computingAnalysis: "⏳ Computing the analysis of the solution…",
+    nutrientNames: { SS: "SS — dry matter", PG: "PG — crude protein", FG: "FG — crude fibre", UFL: "UFL — energy" },
     resultTitle: "The optimal ration",
     moreTitle: "Other ways to use Orazio",
     webLink: "Full web app", mapLink: "The map of the five ways",
@@ -177,6 +228,21 @@ const PALETTE = ["#4a7c2f","#e3a72f","#8a5a2b","#c96f2e","#5b8e7d",
 let lang = localStorage.getItem("orazio-lang") ||
   ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
 let lastResult = null;
+/* Snapshot of the model as last solved, plus its analysis once
+   computed. Moving a slider invalidates both, so the analysis
+   panel can never show stale numbers. */
+let lastModel = null;
+let lastAnalysis = null;
+function markStale() {
+  lastModel = null;
+  lastAnalysis = null;
+  const btn = document.querySelector("#analysis");
+  if (btn) btn.disabled = true;
+  const panel = document.querySelector("#analysis-panel");
+  if (panel && panel.innerHTML) {
+    panel.innerHTML = `<p class="hint">${I18N[lang].analysisStale}</p>`;
+  }
+}
 const $ = (s) => document.querySelector(s);
 const t = () => I18N[lang];
 const fmt = (x, d = 2) => Number(x).toLocaleString(lang === "it" ? "it-IT" : "en-GB",
@@ -230,9 +296,7 @@ const PYTHON_SOLVER = `
 import json
 from scipy.optimize import linprog
 
-def solve_ration(model_json):
-    m = json.loads(model_json)
-    c = [ing["price"] for ing in m["ingredients"]]
+def _build(m):
     A_ub, b_ub = [], []
     for con in m["constraints"]:
         row = [ing[con["key"]] for ing in m["ingredients"]]
@@ -241,11 +305,77 @@ def solve_ration(model_json):
         else:
             A_ub.append([-v for v in row]); b_ub.append(-con["bound"])
     bounds = [(ing.get("min") or 0, ing.get("max")) for ing in m["ingredients"]]
+    return A_ub, b_ub, bounds
+
+def solve_ration(model_json):
+    m = json.loads(model_json)
+    c = [ing["price"] for ing in m["ingredients"]]
+    A_ub, b_ub, bounds = _build(m)
     res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
     if not res.success:
         return json.dumps({"feasible": False, "message": str(res.message)})
     return json.dumps({"feasible": True, "result": float(res.fun),
                        "x": [float(v) for v in res.x]})
+
+def stability_ration(model_json):
+    # The three analyses of Claudio's 1986 program, as in notebook
+    # 03-stabilita-sensitivity: entry thresholds from the reduced
+    # costs (lower-bound marginals), price stability ranges by
+    # bisection re-solves, constraint shadow prices from the
+    # inequality marginals (sign flipped: cost of tightening the
+    # constraint by one unit, for both senses).
+    m = json.loads(model_json)
+    ings = m["ingredients"]
+    prices = [ing["price"] for ing in ings]
+    A_ub, b_ub, bounds = _build(m)
+    def solve(c):
+        return linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
+    res = solve(prices)
+    if not res.success:
+        return json.dumps({"feasible": False})
+    x = [float(v) for v in res.x]
+    eps = 1e-6
+    entry, ranges = [], []
+    support0 = tuple(i for i, v in enumerate(x) if v > eps)
+    def same_mix(idx, mult):
+        c = list(prices); c[idx] = prices[idx] * mult
+        r = solve(c)
+        return r.success and tuple(i for i, v in enumerate(r.x) if v > eps) == support0
+    def edge(idx, same, diff):
+        for _ in range(40):
+            mid = (same + diff) / 2
+            if same_mix(idx, mid):
+                same = mid
+            else:
+                diff = mid
+        return same
+    for i, ing in enumerate(ings):
+        lo_bound = ing.get("min") or 0
+        if x[i] <= lo_bound + eps:
+            # At its lower bound: reduced cost = price drop needed
+            # before it enters (or grows past its minimum).
+            entry.append({"index": i, "price": prices[i],
+                          "threshold": prices[i] - float(res.lower.marginals[i])})
+        if x[i] > eps:
+            if prices[i] > 0:
+                lo = edge(i, 1.0, 0.05) if not same_mix(i, 0.05) else 0.05
+                hi = edge(i, 1.0, 5.0) if not same_mix(i, 5.0) else 5.0
+                ranges.append({"index": i, "price": prices[i],
+                               "low": prices[i] * lo, "high": prices[i] * hi,
+                               "low_open": lo <= 0.05, "high_open": hi >= 5.0})
+            else:
+                ranges.append({"index": i, "price": prices[i],
+                               "low": None, "high": None,
+                               "low_open": False, "high_open": False})
+    shadow = []
+    for con, marg in zip(m["constraints"], res.ineqlin.marginals):
+        total = sum(ing[con["key"]] * v for ing, v in zip(ings, x))
+        shadow.append({"key": con["key"], "sense": con["sense"],
+                       "bound": con["bound"], "total": total,
+                       "binding": abs(total - con["bound"]) < 1e-6,
+                       "shadow": float(-marg)})
+    return json.dumps({"feasible": True, "result": float(res.fun), "x": x,
+                       "entry": entry, "ranges": ranges, "shadow": shadow})
 `;
 
 async function solve() {
@@ -273,6 +403,10 @@ async function solve() {
       ? { cost: res.result,
           rows: INGREDIENTS.map((ing, i) => ({ ing, kg: res.x[i] || 0 })) }
       : null;
+    lastModel = res.feasible ? model : null;
+    lastAnalysis = null;
+    $("#analysis").disabled = !res.feasible;
+    $("#analysis-panel").innerHTML = "";
     renderResult(res.feasible);
     $("#result-card").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
@@ -330,6 +464,66 @@ function renderResult(feasible) {
     ${donut(rows, totalKg)}${bars}`;
 }
 
+async function analysis() {
+  const panel = $("#analysis-panel");
+  if (!lastModel) {
+    panel.innerHTML = `<p class="hint">${t().analysisStale}</p>`;
+    return;
+  }
+  panel.innerHTML = `<p>${t().computingAnalysis}</p>`;
+  try {
+    const pyodide = await ensurePyodide();
+    if (!pyodide.globals.get("stability_ration")) {
+      await pyodide.runPythonAsync(PYTHON_SOLVER);
+    }
+    const out = pyodide.globals.get("stability_ration")(JSON.stringify(lastModel));
+    lastAnalysis = JSON.parse(out);
+    renderAnalysis();
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    panel.innerHTML = `<p class="bad">${t().infeasible}</p>`;
+    console.error(e);
+  }
+}
+
+function renderAnalysis() {
+  const panel = $("#analysis-panel");
+  const s = lastAnalysis;
+  if (!s || !s.feasible) { panel.innerHTML = ""; return; }
+  const name = (i) => `${INGREDIENTS[i].code} — ${t().names[INGREDIENTS[i].code]}`;
+  const entryRows = s.entry.map((e) => `
+    <tr><td>${name(e.index)}</td><td>${fmt(e.price, 1)}</td>
+      <td><b>${fmt(e.threshold, 1)}</b></td></tr>`).join("");
+  const rangeRows = s.ranges.map((r) => `
+    <tr><td>${name(r.index)}</td><td>${fmt(r.price, 1)}</td>
+      <td>${r.low == null ? "—" : (r.low_open ? "≤ " : "") + fmt(r.low, 1)}</td>
+      <td>${r.high == null ? "—" : (r.high_open ? "≥ " : "") + fmt(r.high, 1)}</td></tr>`).join("");
+  const shadowRows = s.shadow.map((c) => `
+    <tr><td>${t().nutrientNames[c.key]}</td><td>${fmt(c.total)}</td>
+      <td>${c.sense === "max" ? "≤" : "≥"} ${fmt(c.bound)}</td>
+      <td>${c.binding ? t().binding : t().slack}</td>
+      <td><b>${fmt(c.shadow, 1)}</b></td></tr>`).join("");
+  panel.innerHTML = `
+    <h3>${t().analysisTitle}</h3>
+    <p class="hint">${t().analysisHint}</p>
+    <h3>${t().entryTitle}</h3>
+    <p class="hint">${t().entryHint}</p>
+    ${s.entry.length
+      ? `<table><thead><tr><th>${t().colIngredient}</th><th>${t().colCurrentPrice}</th>
+           <th>${t().colThreshold}</th></tr></thead><tbody>${entryRows}</tbody></table>`
+      : `<p class="hint">${t().entryNone}</p>`}
+    <h3>${t().rangeTitle}</h3>
+    <p class="hint">${t().rangeHint}</p>
+    <table><thead><tr><th>${t().colIngredient}</th><th>${t().colCurrentPrice}</th>
+      <th>${t().colDecreasesTo}</th><th>${t().colIncreasesTo}</th></tr></thead>
+      <tbody>${rangeRows}</tbody></table>
+    <h3>${t().shadowTitle}</h3>
+    <p class="hint">${t().shadowHint}</p>
+    <table><thead><tr><th>${t().colNutrient}</th><th>${t().colTotal}</th>
+      <th>${t().colBound}</th><th>${t().colStatus}</th><th>${t().colShadow}</th></tr></thead>
+      <tbody>${shadowRows}</tbody></table>`;
+}
+
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -339,6 +533,7 @@ function applyLanguage() {
   $("#lang-en").classList.toggle("active", lang === "en");
   renderCow();
   if (lastResult) renderResult(true);
+  if (lastAnalysis) renderAnalysis();
   else $("#result").innerHTML = `<p class="hint">${t().empty}</p>`;
 }
 $("#lang-it").addEventListener("click", () => {
@@ -348,8 +543,9 @@ $("#lang-en").addEventListener("click", () => {
   lang = "en"; localStorage.setItem("orazio-lang", lang); applyLanguage();
 });
 ["weight", "milk", "fat"].forEach((id) =>
-  $("#" + id).addEventListener("input", renderCow));
+  $("#" + id).addEventListener("input", () => { renderCow(); markStale(); }));
 $("#solve").addEventListener("click", solve);
+$("#analysis").addEventListener("click", analysis);
 applyLanguage();
 </script>
 </body>
