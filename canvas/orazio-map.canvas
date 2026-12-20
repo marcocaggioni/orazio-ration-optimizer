@@ -26,7 +26,7 @@
       "x": -1560,
       "y": -900,
       "width": 620,
-      "height": 430,
+      "height": 1230,
       "text": "# 🌐 App web\n\n## 🇮🇹\nLo strumento principale: ingredienti, prezzi e vincoli modificabili, fabbisogni calcolati con le formule di Claudio, ottimizzazione in Python nel browser (Pyodide + SciPy/HiGHS), grafico a torta della razione. Bilingue IT/EN.\n\n**Per chi:** chi vuole formulare subito, senza installare nulla.\n\n## 🇬🇧 Web app\nThe main tool: editable ingredients, prices and constraints, Claudio's requirement formulas, optimization in Python in the browser (Pyodide + SciPy/HiGHS), ration pie chart. Bilingual IT/EN.\n\n**For:** anyone who wants to formulate right away, nothing to install.",
       "color": "4"
     },
@@ -45,7 +45,7 @@
       "x": 940,
       "y": -900,
       "width": 620,
-      "height": 430,
+      "height": 1230,
       "text": "# 🖥️ L'originale DOS (1986)\n\n## 🇮🇹\nIl vero `ORAQB1.EXE` di Claudio, in esecuzione in un DOSBox nel browser (js-dos). Menu 1–17, razioni salvate `NVIT30.ORA`, `TORI20.ORA`… come in una finestra DOS del 1986.\n\n**Per chi:** Claudio, i nostalgici, chi vuole vedere da dove tutto è cominciato.\n\n## 🇬🇧 The DOS original (1986)\nClaudio's actual `ORAQB1.EXE`, running in DOSBox in the browser (js-dos). Menu 1–17 and his saved rations, exactly as in 1986.\n\n**For:** Claudio, the nostalgic, anyone who wants to see where it all began.",
       "color": "1"
     },
@@ -64,7 +64,7 @@
       "x": 940,
       "y": 180,
       "width": 620,
-      "height": 470,
+      "height": 1270,
       "text": "# 📓 Notebook JupyterLite\n\n## 🇮🇹\nCinque notebook bilingui che spiegano ed eseguono la matematica in Python, nel browser: **0** panoramica, **1** fabbisogni, **2** ottimizzazione (simplesso a mano 1986 vs HiGHS), **3** stabilità, **4** report PDF. Un unico `ration.json` fluisce da notebook a notebook.\n\n**Per chi:** chi vuole capire, insegnare o modificare il modello.\n\n## 🇬🇧 JupyterLite notebooks\nFive bilingual notebooks explaining and running the mathematics in Python in the browser: **0** overview, **1** requirements, **2** optimization (hand simplex vs HiGHS), **3** stability, **4** PDF report. One `ration.json` flows through them.\n\n**For:** learning, teaching, or modifying the model.",
       "color": "5"
     },
@@ -83,7 +83,7 @@
       "x": -1560,
       "y": 180,
       "width": 620,
-      "height": 430,
+      "height": 1230,
       "text": "# 📱 Versione mobile\n\n## 🇮🇹\nPensata per il telefono: slider grandi per peso, latte e grasso, un tocco per ottimizzare, razione e grafico leggibili in stalla. Stesso nucleo Pyodide/SciPy e stesse formule di Claudio, bilingue IT/EN.\n\n**Per chi:** chi è in azienda, con il telefono in mano.\n\n## 🇬🇧 Mobile version\nMade for the phone: big sliders for weight, milk and fat, one tap to optimize, ration and chart readable in the barn. Same Pyodide/SciPy core and Claudio's formulas, bilingual IT/EN.\n\n**For:** anyone on the farm, phone in hand.",
       "color": "2"
     },
@@ -102,7 +102,7 @@
       "x": -340,
       "y": 560,
       "width": 680,
-      "height": 430,
+      "height": 1230,
       "text": "# ⚡ App marimo\n\n## 🇮🇹\nUn notebook reattivo marimo: muovi gli slider della vacca e fabbisogni, razione ottimale e grafici si aggiornano da soli, in tempo reale. Python nel browser via WebAssembly, bilingue IT/EN.\n\n**Per chi:** chi ama esplorare «cosa succede se…» in modo interattivo.\n\n## 🇬🇧 marimo app\nA reactive marimo notebook: move the cow sliders and requirements, optimal ration and charts update by themselves, live. Python in the browser via WebAssembly, bilingual IT/EN.\n\n**For:** interactive what-if exploration.",
       "color": "6"
     },
@@ -121,7 +121,7 @@
       "x": -340,
       "y": -900,
       "width": 680,
-      "height": 300,
+      "height": 1200,
       "text": "# 🗂️ Il repository\n\n## 🇮🇹\nTutto è aperto e strutturato: `legacy/` il QBasic originale, `docs/` l'app web, `notebooks/` i JupyterLite, `marimo/` l'app reattiva, `canvas/` questa mappa (apribile anche in Obsidian).\n\n## 🇬🇧 The repository\nEverything is open and structured: `legacy/` the original QBasic, `docs/` the web app, `notebooks/` JupyterLite, `marimo/` the reactive app, `canvas/` this map (also openable in Obsidian)."
     },
     {
