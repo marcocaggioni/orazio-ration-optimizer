@@ -29,6 +29,22 @@ const I18N = {
     addIngredient: "+ Aggiungi ingrediente", reset: "↺ Ripristina l'esempio NVIT30",
     resultTitle: "🥛 La razione ottimale",
     solve: "Ottimizza la razione",
+    stability: "Stabilità della soluzione",
+    stabilityTitle: "📐 Stabilità della soluzione — prezzi ombra",
+    stabilityHint: "Le tre analisi del programma originale del 1986, calcolate sulla soluzione ottimale qui sopra. Se modifichi i dati, ottimizza di nuovo prima di leggerle.",
+    entryTitle: "1 · Prezzo soglia per l'ingresso nella soluzione",
+    entryHint: "Ingredienti fuori dalla razione: se il prezzo scende sotto la soglia, l'ingrediente comincia a entrare nella razione ottimale (schermata «ANALISI DELLA SOLUZIONE»).",
+    entryNone: "Nessun ingrediente è fuori dalla razione.",
+    rangeTitle: "2 · Intervallo di stabilità dei prezzi",
+    rangeHint: "Ingredienti nella razione: finché il prezzo resta tra «diminuisce fino a» e «aumenta fino a», la composizione ottimale non cambia (voce 8 del menu originale, AUMENTA/DIMINUISCE).",
+    shadowTitle: "3 · Costi marginali dei vincoli (prezzi ombra)",
+    shadowHint: "Quanto aumenterebbe il costo giornaliero stringendo ciascun vincolo di un'unità (la sezione «COSTI MARGINALI» del programma originale). Zero = vincolo non attivo, con margine.",
+    colCurrentPrice: "Prezzo attuale /kg", colThreshold: "Entra sotto /kg",
+    colDecreasesTo: "Diminuisce fino a /kg", colIncreasesTo: "Aumenta fino a /kg",
+    colShadow: "Costo marginale /unità", colStatus: "Stato",
+    binding: "attivo", slack: "con margine",
+    stabilityStale: "I dati sono cambiati dopo l'ultima ottimizzazione: premi «Ottimizza la razione» e poi di nuovo «Stabilità della soluzione».",
+    computingStability: "⏳ Calcolo la stabilità della soluzione…",
     footer: "Codice originale © Claudio Caggioni (1986), conservato in legacy/. Interfaccia moderna realizzata con l'aiuto di Muse, l'assistente AI di Marco. Calcolo in Python nel browser (Pyodide + SciPy/HiGHS). Strumento dimostrativo: verificare sempre le razioni con un nutrizionista.",
     perDay: "al giorno", totalCost: "Costo minimo",
     colIngredient: "Ingrediente", colKg: "kg/giorno", colCost: "Costo",
@@ -68,6 +84,22 @@ const I18N = {
     addIngredient: "+ Add ingredient", reset: "↺ Restore the NVIT30 example",
     resultTitle: "🥛 The optimal ration",
     solve: "Optimize the ration",
+    stability: "Stability of the solution",
+    stabilityTitle: "📐 Stability of the solution — shadow prices",
+    stabilityHint: "The three analyses from the original 1986 program, computed on the optimal solution above. If you change the inputs, optimize again before reading them.",
+    entryTitle: "1 · Entry threshold prices",
+    entryHint: "Ingredients left out of the ration: if the price falls below the threshold, the ingredient starts entering the optimal ration (the “ANALISI DELLA SOLUZIONE” screen).",
+    entryNone: "No ingredient is left out of the ration.",
+    rangeTitle: "2 · Price stability ranges",
+    rangeHint: "Ingredients in the ration: as long as the price stays between “decreases to” and “increases to”, the optimal composition does not change (original menu item 8, AUMENTA/DIMINUISCE).",
+    shadowTitle: "3 · Marginal costs of the constraints (shadow prices)",
+    shadowHint: "How much the daily cost would rise if each constraint were tightened by one unit (the “COSTI MARGINALI” section of the original program). Zero = constraint not binding, with slack.",
+    colCurrentPrice: "Current price /kg", colThreshold: "Enters below /kg",
+    colDecreasesTo: "Decreases to /kg", colIncreasesTo: "Increases to /kg",
+    colShadow: "Marginal cost /unit", colStatus: "Status",
+    binding: "binding", slack: "slack",
+    stabilityStale: "The inputs changed after the last optimization: press “Optimize the ration”, then “Stability of the solution” again.",
+    computingStability: "⏳ Computing the stability of the solution…",
     footer: "Original code © Claudio Caggioni (1986), preserved in legacy/. Modern interface built with the help of Muse, Marco's AI assistant. Computation in Python in the browser (Pyodide + SciPy/HiGHS). Demonstration tool: always check rations with a nutritionist.",
     perDay: "per day", totalCost: "Minimum cost",
     colIngredient: "Ingredient", colKg: "kg/day", colCost: "Cost",
@@ -116,6 +148,22 @@ let lang = localStorage.getItem("orazio-lang") ||
   ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
 let state = structuredClone(EXAMPLE);
 let lastResult = null;
+/* Snapshot of the model as last solved, plus its stability
+   analysis once computed. Any input change invalidates both, so
+   the stability panel can never show stale numbers. */
+let lastModel = null;
+let lastStability = null;
+
+function markStale() {
+  lastModel = null;
+  lastStability = null;
+  const btn = document.querySelector("#stability");
+  if (btn) btn.disabled = true;
+  const panel = document.querySelector("#stability-panel");
+  if (panel && panel.innerHTML) {
+    panel.innerHTML = `<p class="hint">${I18N[lang].stabilityStale}</p>`;
+  }
+}
 
 const $ = (s) => document.querySelector(s);
 const t = () => I18N[lang];
@@ -157,6 +205,7 @@ function renderConstraints() {
   document.querySelectorAll("[data-constraint]").forEach((el) => {
     el.addEventListener("input", () => {
       state.constraints[+el.dataset.constraint].bound = parseFloat(el.value);
+      markStale();
     });
   });
 }
@@ -174,11 +223,13 @@ function renderIngredients() {
       const ing = state.ingredients[+el.dataset.ing];
       if (el.dataset.field === "name") ing.name = el.value;
       else ing[el.dataset.field] = el.value === "" ? "" : parseFloat(el.value);
+      markStale();
     });
   });
   document.querySelectorAll("[data-remove]").forEach((el) => {
     el.addEventListener("click", () => {
       state.ingredients.splice(+el.dataset.remove, 1);
+      markStale();
       renderIngredients();
     });
   });
@@ -214,9 +265,7 @@ const PYTHON_SOLVER = `
 import json
 from scipy.optimize import linprog
 
-def solve_ration(model_json):
-    m = json.loads(model_json)
-    c = [ing["price"] for ing in m["ingredients"]]
+def _build(m):
     A_ub, b_ub = [], []
     for con in m["constraints"]:
         row = [ing[con["key"]] for ing in m["ingredients"]]
@@ -225,11 +274,77 @@ def solve_ration(model_json):
         else:
             A_ub.append([-v for v in row]); b_ub.append(-con["bound"])
     bounds = [(ing.get("min") or 0, ing.get("max")) for ing in m["ingredients"]]
+    return A_ub, b_ub, bounds
+
+def solve_ration(model_json):
+    m = json.loads(model_json)
+    c = [ing["price"] for ing in m["ingredients"]]
+    A_ub, b_ub, bounds = _build(m)
     res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
     if not res.success:
         return json.dumps({"feasible": False, "message": str(res.message)})
     return json.dumps({"feasible": True, "result": float(res.fun),
                        "x": [float(v) for v in res.x]})
+
+def stability_ration(model_json):
+    # The three analyses of Claudio's 1986 program, as in notebook
+    # 03-stabilita-sensitivity: entry thresholds from the reduced
+    # costs (lower-bound marginals), price stability ranges by
+    # bisection re-solves, constraint shadow prices from the
+    # inequality marginals (sign flipped: cost of tightening the
+    # constraint by one unit, for both senses).
+    m = json.loads(model_json)
+    ings = m["ingredients"]
+    prices = [ing["price"] for ing in ings]
+    A_ub, b_ub, bounds = _build(m)
+    def solve(c):
+        return linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
+    res = solve(prices)
+    if not res.success:
+        return json.dumps({"feasible": False})
+    x = [float(v) for v in res.x]
+    eps = 1e-6
+    entry, ranges = [], []
+    support0 = tuple(i for i, v in enumerate(x) if v > eps)
+    def same_mix(idx, mult):
+        c = list(prices); c[idx] = prices[idx] * mult
+        r = solve(c)
+        return r.success and tuple(i for i, v in enumerate(r.x) if v > eps) == support0
+    def edge(idx, same, diff):
+        for _ in range(40):
+            mid = (same + diff) / 2
+            if same_mix(idx, mid):
+                same = mid
+            else:
+                diff = mid
+        return same
+    for i, ing in enumerate(ings):
+        lo_bound = ing.get("min") or 0
+        if x[i] <= lo_bound + eps:
+            # At its lower bound: reduced cost = price drop needed
+            # before it enters (or grows past its minimum).
+            entry.append({"index": i, "price": prices[i],
+                          "threshold": prices[i] - float(res.lower.marginals[i])})
+        if x[i] > eps:
+            if prices[i] > 0:
+                lo = edge(i, 1.0, 0.05) if not same_mix(i, 0.05) else 0.05
+                hi = edge(i, 1.0, 5.0) if not same_mix(i, 5.0) else 5.0
+                ranges.append({"index": i, "price": prices[i],
+                               "low": prices[i] * lo, "high": prices[i] * hi,
+                               "low_open": lo <= 0.05, "high_open": hi >= 5.0})
+            else:
+                ranges.append({"index": i, "price": prices[i],
+                               "low": None, "high": None,
+                               "low_open": False, "high_open": False})
+    shadow = []
+    for con, marg in zip(m["constraints"], res.ineqlin.marginals):
+        total = sum(ing[con["key"]] * v for ing, v in zip(ings, x))
+        shadow.append({"key": con["key"], "sense": con["sense"],
+                       "bound": con["bound"], "total": total,
+                       "binding": abs(total - con["bound"]) < 1e-6,
+                       "shadow": float(-marg)})
+    return json.dumps({"feasible": True, "result": float(res.fun), "x": x,
+                       "entry": entry, "ranges": ranges, "shadow": shadow})
 `;
 
 async function solve() {
@@ -255,6 +370,10 @@ async function solve() {
     lastResult = res.feasible
       ? state.ingredients.map((ing, i) => ({ ing, kg: res.x[i] || 0 }))
       : null;
+    lastModel = res.feasible ? model : null;
+    lastStability = null;
+    $("#stability").disabled = !res.feasible;
+    $("#stability-panel").innerHTML = "";
     renderResult(res);
   } catch (e) {
     box.innerHTML = `<p class="bad">${t().infeasible}</p>`;
@@ -345,6 +464,65 @@ function renderResult(res) {
       <th>${t().boundCol}</th><th></th></tr></thead><tbody>${checks}</tbody></table>`;
 }
 
+async function stability() {
+  const panel = $("#stability-panel");
+  if (!lastModel) {
+    panel.innerHTML = `<p class="hint">${t().stabilityStale}</p>`;
+    return;
+  }
+  panel.innerHTML = `<p>${t().computingStability}</p>`;
+  try {
+    const pyodide = await ensurePyodide();
+    if (!pyodide.globals.get("stability_ration")) {
+      await pyodide.runPythonAsync(PYTHON_SOLVER);
+    }
+    const out = pyodide.globals.get("stability_ration")(JSON.stringify(lastModel));
+    lastStability = JSON.parse(out);
+    renderStability();
+  } catch (e) {
+    panel.innerHTML = `<p class="bad">${t().infeasible}</p>`;
+    console.error(e);
+  }
+}
+
+function renderStability() {
+  const panel = $("#stability-panel");
+  const s = lastStability;
+  if (!s || !s.feasible) { panel.innerHTML = ""; return; }
+  const name = (i) => escapeHtml(ingredientLabel(state.ingredients[i]));
+  const entryRows = s.entry.map((e) => `
+    <tr><td>${name(e.index)}</td><td>${fmt(e.price, 1)}</td>
+      <td><b>${fmt(e.threshold, 1)}</b></td></tr>`).join("");
+  const rangeRows = s.ranges.map((r) => `
+    <tr><td>${name(r.index)}</td><td>${fmt(r.price, 1)}</td>
+      <td>${r.low == null ? "—" : (r.low_open ? "≤ " : "") + fmt(r.low, 1)}</td>
+      <td>${r.high == null ? "—" : (r.high_open ? "≥ " : "") + fmt(r.high, 1)}</td></tr>`).join("");
+  const shadowRows = s.shadow.map((c) => `
+    <tr><td>${t().nutrientNames[c.key]}</td><td>${fmt(c.total)}</td>
+      <td>${c.sense === "max" ? "≤" : "≥"} ${fmt(c.bound)}</td>
+      <td>${c.binding ? t().binding : t().slack}</td>
+      <td><b>${fmt(c.shadow, 1)}</b></td></tr>`).join("");
+  panel.innerHTML = `
+    <h3>${t().stabilityTitle}</h3>
+    <p class="hint">${t().stabilityHint}</p>
+    <h4>${t().entryTitle}</h4>
+    <p class="hint">${t().entryHint}</p>
+    ${s.entry.length
+      ? `<table><thead><tr><th>${t().colIngredient}</th><th>${t().colCurrentPrice}</th>
+           <th>${t().colThreshold}</th></tr></thead><tbody>${entryRows}</tbody></table>`
+      : `<p class="hint">${t().entryNone}</p>`}
+    <h4>${t().rangeTitle}</h4>
+    <p class="hint">${t().rangeHint}</p>
+    <table><thead><tr><th>${t().colIngredient}</th><th>${t().colCurrentPrice}</th>
+      <th>${t().colDecreasesTo}</th><th>${t().colIncreasesTo}</th></tr></thead>
+      <tbody>${rangeRows}</tbody></table>
+    <h4>${t().shadowTitle}</h4>
+    <p class="hint">${t().shadowHint}</p>
+    <table><thead><tr><th>${t().nutrient}</th><th>${t().total}</th>
+      <th>${t().boundCol}</th><th>${t().colStatus}</th><th>${t().colShadow}</th></tr></thead>
+      <tbody>${shadowRows}</tbody></table>`;
+}
+
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -357,6 +535,7 @@ function applyLanguage() {
   renderIngredients();
   if (lastResult) renderResult({ feasible: true, result:
     lastResult.reduce((s, r) => s + r.kg * r.ing.price, 0) });
+  if (lastStability) renderStability();
 }
 
 $("#lang-it").addEventListener("click", () => {
@@ -370,11 +549,13 @@ $("#lang-en").addEventListener("click", () => {
 $("#apply-req").addEventListener("click", () => {
   const r = requirements();
   state.constraints.forEach((c) => { c.bound = Math.round(r[c.key] * 100) / 100; });
+  markStale();
   renderConstraints();
 });
 $("#add-ingredient").addEventListener("click", () => {
   state.ingredients.push({ code: "", name: t().newIngredient, price: 100,
     SS: 0.9, PG: 0.1, FG: 0.1, UFL: 0.8, min: 0, max: "" });
+  markStale();
   renderIngredients();
 });
 $("#reset").addEventListener("click", () => {
@@ -382,6 +563,7 @@ $("#reset").addEventListener("click", () => {
   renderConstraints(); renderIngredients(); solve();
 });
 $("#solve").addEventListener("click", solve);
+$("#stability").addEventListener("click", stability);
 
 applyLanguage();
 $("#result").innerHTML = `<p class="hint">${t().chartEmpty} ${t().solve} ↑</p>`;
