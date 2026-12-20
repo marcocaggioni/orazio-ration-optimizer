@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orazio — Mappa / Map</title>
+<meta name="description" content="I cinque modi di usare Orazio, in un JSON Canvas interattivo. The five ways to use Orazio, as an interactive JSON Canvas.">
+<link rel="stylesheet" href="style.css">
+<style>
+  #canvas-wrap { height: 78vh; min-height: 420px; border: 1px solid #d8cdb4;
+    border-radius: 14px; overflow: hidden; background: #fffdf7; position: relative; }
+  #canvas-wrap .fallback { padding: 1.2rem; }
+  .map-links { line-height: 1.9; }
+</style>
+</head>
+<body>
+<header>
+  <div class="lang-switch" role="group" aria-label="Language / Lingua">
+    <button id="lang-it" type="button">🇮🇹 IT</button>
+    <button id="lang-en" type="button">🇬🇧 EN</button>
+  </div>
+  <h1 data-i18n="title"></h1>
+  <p class="subtitle" data-i18n="subtitle"></p>
+  <p><a href="index.html" data-i18n="home"></a></p>
+</header>
+
+<main>
+  <div id="canvas-wrap"><p class="fallback" data-i18n="loading"></p></div>
+  <section class="card">
+    <h2 data-i18n="linksTitle"></h2>
+    <p class="map-links">
+      🌐 <a href="index.html" data-i18n="web"></a><br>
+      🖥️ <a href="originale.html" data-i18n="dos"></a><br>
+      📓 <a href="lite/lab/index.html?path=00-panoramica-overview.ipynb" data-i18n="lite"></a><br>
+      📱 <a href="mobile.html" data-i18n="mobile"></a><br>
+      ⚡ <a href="marimo/" data-i18n="marimo"></a><br>
+      🗂️ <a href="https://github.com/marcocaggioni/orazio-ration-optimizer/blob/main/canvas/orazio-map.canvas" data-i18n="canvasFile"></a>
+    </p>
+    <p class="hint" data-i18n="credit"></p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/marcocaggioni/orazio-ration-optimizer">github.com/marcocaggioni/orazio-ration-optimizer</a></p>
+</footer>
+
+<script>
+"use strict";
+const I18N = {
+  it: {
+    title: "🗺️ La mappa di Orazio",
+    subtitle: "Cinque modi di usare lo stesso programma del 1986 — trascina per esplorare, pizzica o usa la rotella per zoomare, tocca i link nei nodi per aprire ogni versione.",
+    home: "← Torna alla pagina principale",
+    loading: "⏳ Carico la mappa…",
+    linksTitle: "I cinque modi, in breve",
+    web: "App web — lo strumento principale",
+    dos: "L'originale DOS del 1986 di Claudio",
+    lite: "Notebook JupyterLite — la matematica spiegata ed eseguita",
+    mobile: "Versione mobile — per il telefono, in stalla",
+    marimo: "App marimo — esplorazione reattiva con gli slider",
+    canvasFile: "Il file JSON Canvas (apribile anche in Obsidian)",
+    credit: "Mappa in formato JSON Canvas, visualizzata con JSON Canvas Viewer di Hesprs (open source, licenza MIT).",
+    failed: "La mappa interattiva non si è caricata (connessione?). I link qui sotto portano comunque a tutte le versioni."
+  },
+  en: {
+    title: "🗺️ The Orazio map",
+    subtitle: "Five ways to use the same 1986 program — drag to explore, pinch or scroll to zoom, tap the links in the nodes to open each version.",
+    home: "← Back to the main page",
+    loading: "⏳ Loading the map…",
+    linksTitle: "The five ways, in short",
+    web: "Web app — the main tool",
+    dos: "Claudio's 1986 DOS original",
+    lite: "JupyterLite notebooks — the mathematics explained and run",
+    mobile: "Mobile version — for the phone, in the barn",
+    marimo: "marimo app — reactive exploration with sliders",
+    canvasFile: "The JSON Canvas file (also openable in Obsidian)",
+    credit: "Map in JSON Canvas format, rendered with Hesprs' JSON Canvas Viewer (open source, MIT license).",
+    failed: "The interactive map did not load (connection?). The links below still reach every version."
+  }
+};
+let lang = localStorage.getItem("orazio-lang") ||
+  ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = I18N[lang][el.dataset.i18n];
+  });
+  document.querySelector("#lang-it").classList.toggle("active", lang === "it");
+  document.querySelector("#lang-en").classList.toggle("active", lang === "en");
+}
+document.querySelector("#lang-it").addEventListener("click", () => {
+  lang = "it"; localStorage.setItem("orazio-lang", lang); applyLanguage();
+});
+document.querySelector("#lang-en").addEventListener("click", () => {
+  lang = "en"; localStorage.setItem("orazio-lang", lang); applyLanguage();
+});
+applyLanguage();
+window.__orazioMapFailed = () => {
+  const wrap = document.querySelector("#canvas-wrap");
+  wrap.innerHTML = `<p class="fallback">${I18N[lang].failed}</p>`;
+};
+</script>
+
+<script type="module">
+/* Hesprs JSON Canvas Viewer (MIT) — open-source renderer, embedded
+   from CDN; we only supply the .canvas file. */
+try {
+  const lib = await import("https://unpkg.com/json-canvas-viewer@4.3.2");
+  const { JSONCanvasViewer, parser, fetchCanvas, Minimap, Controls } = lib;
+  const wrap = document.querySelector("#canvas-wrap");
+  wrap.innerHTML = "";
+  const modules = [Minimap, Controls].filter(Boolean);
+  new JSONCanvasViewer({
+    container: wrap,
+    canvas: await fetchCanvas("orazio-map.canvas"),
+    parser,
+  }, modules.length ? modules : undefined);
+} catch (e) {
+  console.error(e);
+  window.__orazioMapFailed();
+}
+</script>
+</body>
+</html>

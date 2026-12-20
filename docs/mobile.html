@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orazio Mobile — Razione a costo minimo / Least-cost ration</title>
+<meta name="description" content="Orazio sul telefono: slider grandi, razione ottimale in un tocco. Orazio on your phone: big sliders, optimal ration in one tap.">
+<style>
+  :root { --green:#4a7c2f; --ink:#2b2418; --paper:#fffdf7; --line:#d8cdb4; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:#f6f1e3; color:var(--ink); font-size:19px; line-height:1.45; }
+  header, main, footer { max-width:560px; margin:0 auto; padding:0 16px; }
+  header { padding-top:18px; }
+  h1 { font-size:1.9rem; margin:.2em 0; }
+  .subtitle { margin:.2em 0 1em; }
+  .lang-switch { display:flex; gap:10px; }
+  .lang-switch button { flex:1; min-height:52px; font-size:1.05rem; border-radius:14px;
+    border:2px solid var(--line); background:var(--paper); }
+  .lang-switch button.active { border-color:var(--green); font-weight:700; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:18px;
+    padding:18px; margin:16px 0; }
+  .slider-row { margin:22px 0; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600;
+    font-size:1.1rem; margin-bottom:6px; }
+  .slider-row output { font-variant-numeric: tabular-nums; }
+  input[type=range] { width:100%; height:56px; accent-color:var(--green); margin:0; }
+  .req { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:1rem; }
+  .req b { font-variant-numeric: tabular-nums; }
+  button.primary { width:100%; min-height:72px; font-size:1.35rem; font-weight:700;
+    color:#fff; background:var(--green); border:0; border-radius:18px; }
+  button.primary:active { filter:brightness(1.15); }
+  .total-cost { font-size:1.5rem; font-weight:700; text-align:center; }
+  .bar-row { display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin:12px 0;
+    font-size:1.05rem; }
+  .bar-track { grid-column:1 / -1; height:22px; background:#eee4cb; border-radius:11px;
+    overflow:hidden; }
+  .bar-fill { display:block; height:100%; border-radius:11px; }
+  .pie-wrap { text-align:center; }
+  .pie { width:min(78vw, 320px); height:auto; }
+  .pie-total { font-size:26px; font-weight:700; fill:var(--ink); }
+  .pie-perday { font-size:15px; fill:var(--ink); }
+  .hint { font-size:.95rem; opacity:.85; }
+  .bad { color:#a33; font-weight:600; }
+  a { color:var(--green); }
+  .nav-links { line-height:2.1; font-size:1.05rem; }
+  footer { padding-bottom:28px; font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="lang-switch" role="group" aria-label="Language / Lingua">
+    <button id="lang-it" type="button">🇮🇹 IT</button>
+    <button id="lang-en" type="button">🇬🇧 EN</button>
+  </div>
+  <h1>🐄 Orazio <span data-i18n="mobileWord"></span></h1>
+  <p class="subtitle" data-i18n="subtitle"></p>
+</header>
+
+<main>
+  <section class="card">
+    <h2 data-i18n="cowTitle"></h2>
+    <div class="slider-row">
+      <label><span data-i18n="weight"></span><output id="weight-out"></output></label>
+      <input id="weight" type="range" min="400" max="800" step="10" value="600">
+    </div>
+    <div class="slider-row">
+      <label><span data-i18n="milk"></span><output id="milk-out"></output></label>
+      <input id="milk" type="range" min="0" max="50" step="0.5" value="30">
+    </div>
+    <div class="slider-row">
+      <label><span data-i18n="fat"></span><output id="fat-out"></output></label>
+      <input id="fat" type="range" min="2.5" max="5.5" step="0.1" value="3.5">
+    </div>
+    <h3 data-i18n="reqTitle"></h3>
+    <div class="req" id="requirements"></div>
+    <p class="hint" data-i18n="reqHint"></p>
+  </section>
+
+  <button id="solve" type="button" class="primary" data-i18n="solve"></button>
+
+  <section class="card" id="result-card">
+    <h2 data-i18n="resultTitle"></h2>
+    <div id="result"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="moreTitle"></h2>
+    <p class="nav-links">
+      🌐 <a href="index.html" data-i18n="webLink"></a><br>
+      🗺️ <a href="mappa.html" data-i18n="mapLink"></a><br>
+      🖥️ <a href="originale.html" data-i18n="dosLink"></a><br>
+      📓 <a href="lite/lab/index.html?path=00-panoramica-overview.ipynb" data-i18n="liteLink"></a><br>
+      ⚡ <a href="marimo/" data-i18n="marimoLink"></a>
+    </p>
+  </section>
+</main>
+
+<footer><p data-i18n="footer"></p></footer>
+
+<script>
+"use strict";
+/* Orazio mobile — same model as the web app (docs/app.js):
+   Claudio Caggioni's 1986 formulation, NVIT30 ingredients,
+   requirement formulas from orazio3.bas lines 6120-6180,
+   LP solved in the browser by Pyodide + scipy.optimize.linprog
+   (HiGHS), lazy-loaded on first tap. Touch-first: big sliders,
+   one big button, readable result. */
+const I18N = {
+  it: {
+    mobileWord: "mobile",
+    subtitle: "La razione più economica, dal telefono — stessa matematica del programma di Claudio del 1986.",
+    cowTitle: "🐄 La vacca",
+    weight: "Peso", milk: "Latte", fat: "Grasso",
+    reqTitle: "Fabbisogni (formule di Claudio)",
+    reqHint: "Ingredienti e prezzi dell'esempio NVIT30 di Claudio (prezzi presumibilmente in lire/kg). Per modificare ingredienti e prezzi usa l'app web completa.",
+    solve: "🥛 Ottimizza la razione",
+    resultTitle: "La razione ottimale",
+    moreTitle: "Altri modi di usare Orazio",
+    webLink: "App web completa", mapLink: "La mappa dei cinque modi",
+    dosLink: "L'originale DOS del 1986", liteLink: "Notebook JupyterLite",
+    marimoLink: "App marimo reattiva",
+    footer: "Codice originale © Claudio Caggioni (1986). Calcolo in Python nel browser (Pyodide + SciPy/HiGHS). Strumento dimostrativo: verificare sempre le razioni con un nutrizionista.",
+    perDay: "al giorno", totalCost: "Costo minimo",
+    chartTitle: "Composizione della razione",
+    empty: "Tocca «Ottimizza la razione» per calcolare.",
+    loading: "⏳ Carico Python e SciPy nel browser (solo la prima volta, qualche secondo)…",
+    solving: "⏳ Ottimizzo…",
+    infeasible: "Il problema è insolubile con questi fabbisogni — «IL PROBLEMA E' INSOLUBILE», diceva il programma del 1986. Prova con meno latte o più peso.",
+    reqLabels: { SS: "SSI (ingestione SS) ≤", PG: "PG (proteina) ≥", FG: "FG (fibra) ≥", UFL: "UFL (energia) ≥" },
+    units: { SS: "kg", PG: "kg", FG: "kg", UFL: "UFL" },
+    names: { SM:"silomais", PG:"paglia (?)", MA:"mais", OR:"orzo", SO:"soia",
+      GI:"girasole", PB:"polpe di bietola", M21:"integratore (?)", CO:"cotone" }
+  },
+  en: {
+    mobileWord: "mobile",
+    subtitle: "The cheapest ration, from your phone — same mathematics as Claudio's 1986 program.",
+    cowTitle: "🐄 The cow",
+    weight: "Weight", milk: "Milk", fat: "Fat",
+    reqTitle: "Requirements (Claudio's formulas)",
+    reqHint: "Ingredients and prices from Claudio's NVIT30 example (prices presumably in lire/kg). To edit ingredients and prices, use the full web app.",
+    solve: "🥛 Optimize the ration",
+    resultTitle: "The optimal ration",
+    moreTitle: "Other ways to use Orazio",
+    webLink: "Full web app", mapLink: "The map of the five ways",
+    dosLink: "The 1986 DOS original", liteLink: "JupyterLite notebooks",
+    marimoLink: "Reactive marimo app",
+    footer: "Original code © Claudio Caggioni (1986). Computation in Python in the browser (Pyodide + SciPy/HiGHS). Demonstration tool: always check rations with a nutritionist.",
+    perDay: "per day", totalCost: "Minimum cost",
+    chartTitle: "Ration composition",
+    empty: "Tap “Optimize the ration” to compute.",
+    loading: "⏳ Loading Python and SciPy in your browser (first time only, a few seconds)…",
+    solving: "⏳ Optimizing…",
+    infeasible: "The problem is infeasible with these requirements — “IL PROBLEMA E' INSOLUBILE”, as the 1986 program put it. Try less milk or more weight.",
+    reqLabels: { SS: "DMI (dry matter) ≤", PG: "PG (protein) ≥", FG: "FG (fibre) ≥", UFL: "UFL (energy) ≥" },
+    units: { SS: "kg", PG: "kg", FG: "kg", UFL: "UFL" },
+    names: { SM:"corn silage", PG:"straw (?)", MA:"corn", OR:"barley", SO:"soybean meal",
+      GI:"sunflower meal", PB:"beet pulp", M21:"supplement (?)", CO:"cottonseed" }
+  }
+};
+
+/* NVIT30.ORA ingredients — identical to docs/app.js EXAMPLE. */
+const INGREDIENTS = [
+  { code:"SM",  price:70,  SS:0.32, PG:0.027, FG:0.066, UFL:0.28, min:0, max:25 },
+  { code:"PG",  price:120, SS:0.90, PG:0.038, FG:0.351, UFL:0.35, min:0, max:2.2 },
+  { code:"MA",  price:250, SS:0.71, PG:0.064, FG:0.018, UFL:0.85, min:0, max:4.5 },
+  { code:"OR",  price:370, SS:0.86, PG:0.099, FG:0.039, UFL:0.93, min:0, max:null },
+  { code:"SO",  price:420, SS:0.91, PG:0.441, FG:0.063, UFL:0.88, min:0, max:null },
+  { code:"GI",  price:260, SS:0.89, PG:0.320, FG:0.203, UFL:0.71, min:0, max:1.5 },
+  { code:"PB",  price:290, SS:0.91, PG:0.091, FG:0.184, UFL:0.82, min:0, max:2 },
+  { code:"M21", price:360, SS:0.87, PG:0.178, FG:0.109, UFL:0.82, min:0, max:null },
+  { code:"CO",  price:465, SS:0.93, PG:0.231, FG:0.167, UFL:1.22, min:0, max:3 }
+];
+const PALETTE = ["#4a7c2f","#e3a72f","#8a5a2b","#c96f2e","#5b8e7d",
+  "#bc4749","#386641","#f2cc8f","#6d597a"];
+
+let lang = localStorage.getItem("orazio-lang") ||
+  ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
+let lastResult = null;
+const $ = (s) => document.querySelector(s);
+const t = () => I18N[lang];
+const fmt = (x, d = 2) => Number(x).toLocaleString(lang === "it" ? "it-IT" : "en-GB",
+  { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* Claudio's requirement formulas, orazio3.bas lines 6120–6180
+   (identical to docs/app.js requirements()). */
+function requirements(peso, latte, grasso) {
+  const round1 = (x) => Math.floor(x * 10 + 0.5) / 10;
+  const ssi = round1(1.85 * peso / 100 + 0.305 * grasso * latte / 3.5);
+  const fpg = round1((0.14 + 0.06 * peso / 100) + 0.087 * grasso * latte / 3.5);
+  const mcal = round1((1.28 * peso / 100 + 2.1) + 0.75 * grasso * latte / 3.5);
+  const fg = Math.round(ssi * 0.17 * 100) / 100;  // FG = 17% of SSI (NVIT30: 3.45)
+  const ufl = Math.round(mcal / 1.73 * 10) / 10;  // Mcal -> UFL (NVIT30 bound: 18.7)
+  return { SS: ssi, PG: fpg, FG: fg, UFL: ufl };
+}
+function cow() {
+  return { peso: +$("#weight").value, latte: +$("#milk").value, grasso: +$("#fat").value };
+}
+function renderCow() {
+  const c = cow();
+  $("#weight-out").textContent = `${fmt(c.peso, 0)} kg`;
+  $("#milk-out").textContent = `${fmt(c.latte, 1)} L/${lang === "it" ? "giorno" : "day"}`;
+  $("#fat-out").textContent = `${fmt(c.grasso, 1)} %`;
+  const r = requirements(c.peso, c.latte, c.grasso);
+  $("#requirements").innerHTML = Object.keys(r).map((k) =>
+    `<span>${t().reqLabels[k]} <b>${fmt(r[k])} ${t().units[k]}</b></span>`).join("");
+}
+
+let pyodideReady = null;
+function ensurePyodide() {
+  if (!pyodideReady) {
+    pyodideReady = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      script.onload = async () => {
+        try {
+          const pyodide = await loadPyodide({
+            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+          await pyodide.loadPackage("scipy");
+          resolve(pyodide);
+        } catch (e) { reject(e); }
+      };
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  return pyodideReady;
+}
+const PYTHON_SOLVER = `
+import json
+from scipy.optimize import linprog
+
+def solve_ration(model_json):
+    m = json.loads(model_json)
+    c = [ing["price"] for ing in m["ingredients"]]
+    A_ub, b_ub = [], []
+    for con in m["constraints"]:
+        row = [ing[con["key"]] for ing in m["ingredients"]]
+        if con["sense"] == "max":
+            A_ub.append(row); b_ub.append(con["bound"])
+        else:
+            A_ub.append([-v for v in row]); b_ub.append(-con["bound"])
+    bounds = [(ing.get("min") or 0, ing.get("max")) for ing in m["ingredients"]]
+    res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
+    if not res.success:
+        return json.dumps({"feasible": False, "message": str(res.message)})
+    return json.dumps({"feasible": True, "result": float(res.fun),
+                       "x": [float(v) for v in res.x]})
+`;
+
+async function solve() {
+  const box = $("#result");
+  box.innerHTML = `<p>${pyodideReady ? t().solving : t().loading}</p>`;
+  try {
+    const pyodide = await ensurePyodide();
+    if (!pyodide.globals.get("solve_ration")) {
+      await pyodide.runPythonAsync(PYTHON_SOLVER);
+    }
+    const c = cow();
+    const r = requirements(c.peso, c.latte, c.grasso);
+    const model = {
+      constraints: [
+        { key: "SS", sense: "max", bound: r.SS },
+        { key: "PG", sense: "min", bound: r.PG },
+        { key: "FG", sense: "min", bound: r.FG },
+        { key: "UFL", sense: "min", bound: r.UFL }
+      ],
+      ingredients: INGREDIENTS
+    };
+    const res = JSON.parse(
+      pyodide.globals.get("solve_ration")(JSON.stringify(model)));
+    lastResult = res.feasible
+      ? { cost: res.result,
+          rows: INGREDIENTS.map((ing, i) => ({ ing, kg: res.x[i] || 0 })) }
+      : null;
+    renderResult(res.feasible);
+    $("#result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    box.innerHTML = `<p class="bad">${t().infeasible}</p>`;
+    console.error(e);
+  }
+}
+
+function donut(rows, totalKg) {
+  const cx = 110, cy = 110, r = 100, rIn = 55;
+  const pt = (radius, angle) =>
+    `${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`;
+  let angle = -Math.PI / 2;
+  const slices = rows.map((row) => {
+    const frac = row.kg / totalKg, start = angle;
+    angle += frac * 2 * Math.PI;
+    const color = PALETTE[INGREDIENTS.indexOf(row.ing) % PALETTE.length];
+    if (rows.length === 1) {
+      return `<circle cx="${cx}" cy="${cy}" r="${(r + rIn) / 2}" fill="none"
+        stroke="${color}" stroke-width="${r - rIn}"></circle>`;
+    }
+    const large = frac > 0.5 ? 1 : 0;
+    const d = `M ${pt(r, start)} A ${r},${r} 0 ${large} 1 ${pt(r, angle)} ` +
+      `L ${pt(rIn, angle)} A ${rIn},${rIn} 0 ${large} 0 ${pt(rIn, start)} Z`;
+    return `<path d="${d}" fill="${color}" stroke="#fffdf7" stroke-width="2"></path>`;
+  }).join("");
+  return `<div class="pie-wrap"><h3>${t().chartTitle}</h3>
+    <svg class="pie" viewBox="0 0 220 220" role="img" aria-label="${t().chartTitle}">
+      ${slices}
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="pie-total">${fmt(totalKg, 1)} kg</text>
+      <text x="${cx}" y="${cy + 18}" text-anchor="middle" class="pie-perday">${t().perDay}</text>
+    </svg></div>`;
+}
+
+function renderResult(feasible) {
+  const box = $("#result");
+  if (!feasible || !lastResult) {
+    box.innerHTML = `<p class="bad">${t().infeasible}</p>`;
+    return;
+  }
+  const rows = lastResult.rows.filter((r) => r.kg > 1e-6)
+    .sort((a, b) => b.kg - a.kg);
+  const maxKg = Math.max(...rows.map((r) => r.kg));
+  const totalKg = rows.reduce((s, r) => s + r.kg, 0);
+  const bars = rows.map((r) => `
+    <div class="bar-row">
+      <span>${r.ing.code} — ${t().names[r.ing.code]}</span>
+      <span><b>${fmt(r.kg)} kg</b> · ${fmt(100 * r.kg / totalKg, 1)}%</span>
+      <span class="bar-track"><span class="bar-fill"
+        style="width:${(100 * r.kg / maxKg).toFixed(1)}%;
+        background:${PALETTE[INGREDIENTS.indexOf(r.ing) % PALETTE.length]}"></span></span>
+    </div>`).join("");
+  box.innerHTML = `
+    <p class="total-cost">${t().totalCost}: ${fmt(lastResult.cost, 0)} ${t().perDay}</p>
+    ${donut(rows, totalKg)}${bars}`;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t()[el.dataset.i18n];
+  });
+  $("#lang-it").classList.toggle("active", lang === "it");
+  $("#lang-en").classList.toggle("active", lang === "en");
+  renderCow();
+  if (lastResult) renderResult(true);
+  else $("#result").innerHTML = `<p class="hint">${t().empty}</p>`;
+}
+$("#lang-it").addEventListener("click", () => {
+  lang = "it"; localStorage.setItem("orazio-lang", lang); applyLanguage();
+});
+$("#lang-en").addEventListener("click", () => {
+  lang = "en"; localStorage.setItem("orazio-lang", lang); applyLanguage();
+});
+["weight", "milk", "fat"].forEach((id) =>
+  $("#" + id).addEventListener("input", renderCow));
+$("#solve").addEventListener("click", solve);
+applyLanguage();
+</script>
+</body>
+</html>
