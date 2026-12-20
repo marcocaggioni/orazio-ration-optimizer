@@ -90,10 +90,49 @@ JupyterLite (link above). One `notebooks/ration.json` (schema in
 `notebooks/SCHEMA.md`) flows notebook to notebook and is editable in
 the file browser.*
 
+## Cinque modi di usare Orazio / Five ways to use Orazio
+
+🗺️ **La mappa / The map:** https://marcocaggioni.github.io/orazio-ration-optimizer/mappa.html
+— un JSON Canvas interattivo (file in [`canvas/`](canvas/), apribile
+anche in Obsidian) che descrive le cinque versioni e le loro
+relazioni. *An interactive JSON Canvas (file in [`canvas/`](canvas/),
+also openable in Obsidian) describing the five versions and how
+they relate.*
+
+1. 🌐 **App web / Web app** — https://marcocaggioni.github.io/orazio-ration-optimizer/
+   Lo strumento principale, ingredienti e vincoli modificabili.
+   *The main tool, editable ingredients and constraints.*
+2. 🖥️ **L'originale DOS 1986 / The 1986 DOS original** —
+   https://marcocaggioni.github.io/orazio-ration-optimizer/originale.html
+   Il vero `ORAQB1.EXE` di Claudio in DOSBox nel browser.
+   *Claudio's actual `ORAQB1.EXE` in DOSBox in the browser.*
+3. 📓 **Notebook JupyterLite** —
+   https://marcocaggioni.github.io/orazio-ration-optimizer/lite/lab/index.html?path=00-panoramica-overview.ipynb
+   La matematica spiegata ed eseguita in Python (vedi sopra).
+   *The mathematics explained and run in Python (see above).*
+4. 📱 **Versione mobile / Mobile version** —
+   https://marcocaggioni.github.io/orazio-ration-optimizer/mobile.html
+   Slider grandi, pensata per il telefono in stalla.
+   *Big sliders, made for the phone in the barn.*
+5. ⚡ **App marimo / marimo app** —
+   https://marcocaggioni.github.io/orazio-ration-optimizer/marimo/
+   Notebook reattivo: muovi gli slider, la razione si aggiorna da sola.
+   *Reactive notebook: move the sliders, the ration updates itself.*
+
+### Struttura del repository / Repository structure
+
+- [`legacy/`](legacy/) — QBasic originale di Claudio / Claudio's original QBasic
+- [`docs/`](docs/) — sito statico: app web, mappa, mobile, originale DOS / static site
+- [`notebooks/`](notebooks/) — notebook JupyterLite 0–4 + `ration.json`
+- [`marimo/`](marimo/) — app marimo reattiva / reactive marimo app
+- [`canvas/`](canvas/) — la mappa JSON Canvas / the JSON Canvas map
+
 ## Credits and license
 
 Original program © **Claudio Caggioni** (1986), preserved in
 `legacy/` with his family's permission. New code in this repository
-is MIT-licensed (see `LICENSE`). Pyodide (MPL-2.0) and SciPy
-(BSD-3-Clause) are loaded from CDN at runtime. Demonstration tool:
+is MIT-licensed (see `LICENSE`). Pyodide (MPL-2.0), SciPy
+(BSD-3-Clause) and Hesprs' JSON Canvas Viewer (MIT) are loaded from
+CDN at runtime; the marimo app is exported to WebAssembly at build
+time. Demonstration tool:
 always check rations with a qualified nutritionist.

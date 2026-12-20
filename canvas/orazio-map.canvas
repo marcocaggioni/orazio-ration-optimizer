@@ -1,0 +1,219 @@
+{
+  "nodes": [
+    {
+      "id": "group-use",
+      "type": "group",
+      "x": -1650,
+      "y": -980,
+      "width": 3300,
+      "height": 2050,
+      "label": "Cinque modi di usare Orazio · Five ways to use Orazio",
+      "color": "4"
+    },
+    {
+      "id": "orazio",
+      "type": "text",
+      "x": -340,
+      "y": -260,
+      "width": 680,
+      "height": 520,
+      "text": "# 🐄 Orazio\n\n## 🇮🇹 La storia\nNel **1986 Claudio Caggioni** scrisse in QBasic, per l'Associazione Italiana Allevatori, un programma che formulava la razione più economica per le vacche da latte con la programmazione lineare: simplesso a due fasi scritto a mano, «costrizioni» `<` e `>`, costi marginali, analisi di stabilità.\n\nQuarant'anni dopo, suo figlio Marco e il suo assistente AI lo hanno riportato in vita. **La matematica è la stessa del 1986: è cambiata solo l'interfaccia.**\n\nEsempio precaricato ovunque: **NVIT30** — vacca 600 kg, 30 L di latte, 3,5% di grasso → costo minimo **5.958/giorno**.\n\n## 🇬🇧 The story\nIn **1986 Claudio Caggioni** wrote a QBasic least-cost dairy ration program (hand-written two-phase simplex). Forty years later Marco and his AI assistant revived it: **same mathematics, new interface.** Preloaded example everywhere: **NVIT30** (600 kg cow, 30 L, 3.5% fat) → minimum cost **5,958/day**.",
+      "color": "3"
+    },
+    {
+      "id": "web",
+      "type": "text",
+      "x": -1560,
+      "y": -900,
+      "width": 620,
+      "height": 430,
+      "text": "# 🌐 App web\n\n## 🇮🇹\nLo strumento principale: ingredienti, prezzi e vincoli modificabili, fabbisogni calcolati con le formule di Claudio, ottimizzazione in Python nel browser (Pyodide + SciPy/HiGHS), grafico a torta della razione. Bilingue IT/EN.\n\n**Per chi:** chi vuole formulare subito, senza installare nulla.\n\n## 🇬🇧 Web app\nThe main tool: editable ingredients, prices and constraints, Claudio's requirement formulas, optimization in Python in the browser (Pyodide + SciPy/HiGHS), ration pie chart. Bilingual IT/EN.\n\n**For:** anyone who wants to formulate right away, nothing to install.",
+      "color": "4"
+    },
+    {
+      "id": "web-link",
+      "type": "link",
+      "x": -1510,
+      "y": -450,
+      "width": 520,
+      "height": 110,
+      "url": "https://marcocaggioni.github.io/orazio-ration-optimizer/"
+    },
+    {
+      "id": "dos",
+      "type": "text",
+      "x": 940,
+      "y": -900,
+      "width": 620,
+      "height": 430,
+      "text": "# 🖥️ L'originale DOS (1986)\n\n## 🇮🇹\nIl vero `ORAQB1.EXE` di Claudio, in esecuzione in un DOSBox nel browser (js-dos). Menu 1–17, razioni salvate `NVIT30.ORA`, `TORI20.ORA`… come in una finestra DOS del 1986.\n\n**Per chi:** Claudio, i nostalgici, chi vuole vedere da dove tutto è cominciato.\n\n## 🇬🇧 The DOS original (1986)\nClaudio's actual `ORAQB1.EXE`, running in DOSBox in the browser (js-dos). Menu 1–17 and his saved rations, exactly as in 1986.\n\n**For:** Claudio, the nostalgic, anyone who wants to see where it all began.",
+      "color": "1"
+    },
+    {
+      "id": "dos-link",
+      "type": "link",
+      "x": 990,
+      "y": -450,
+      "width": 520,
+      "height": 110,
+      "url": "https://marcocaggioni.github.io/orazio-ration-optimizer/originale.html"
+    },
+    {
+      "id": "lite",
+      "type": "text",
+      "x": 940,
+      "y": 180,
+      "width": 620,
+      "height": 470,
+      "text": "# 📓 Notebook JupyterLite\n\n## 🇮🇹\nCinque notebook bilingui che spiegano ed eseguono la matematica in Python, nel browser: **0** panoramica, **1** fabbisogni, **2** ottimizzazione (simplesso a mano 1986 vs HiGHS), **3** stabilità, **4** report PDF. Un unico `ration.json` fluisce da notebook a notebook.\n\n**Per chi:** chi vuole capire, insegnare o modificare il modello.\n\n## 🇬🇧 JupyterLite notebooks\nFive bilingual notebooks explaining and running the mathematics in Python in the browser: **0** overview, **1** requirements, **2** optimization (hand simplex vs HiGHS), **3** stability, **4** PDF report. One `ration.json` flows through them.\n\n**For:** learning, teaching, or modifying the model.",
+      "color": "5"
+    },
+    {
+      "id": "lite-link",
+      "type": "link",
+      "x": 990,
+      "y": 670,
+      "width": 520,
+      "height": 110,
+      "url": "https://marcocaggioni.github.io/orazio-ration-optimizer/lite/lab/index.html?path=00-panoramica-overview.ipynb"
+    },
+    {
+      "id": "mobile",
+      "type": "text",
+      "x": -1560,
+      "y": 180,
+      "width": 620,
+      "height": 430,
+      "text": "# 📱 Versione mobile\n\n## 🇮🇹\nPensata per il telefono: slider grandi per peso, latte e grasso, un tocco per ottimizzare, razione e grafico leggibili in stalla. Stesso nucleo Pyodide/SciPy e stesse formule di Claudio, bilingue IT/EN.\n\n**Per chi:** chi è in azienda, con il telefono in mano.\n\n## 🇬🇧 Mobile version\nMade for the phone: big sliders for weight, milk and fat, one tap to optimize, ration and chart readable in the barn. Same Pyodide/SciPy core and Claudio's formulas, bilingual IT/EN.\n\n**For:** anyone on the farm, phone in hand.",
+      "color": "2"
+    },
+    {
+      "id": "mobile-link",
+      "type": "link",
+      "x": -1510,
+      "y": 630,
+      "width": 520,
+      "height": 110,
+      "url": "https://marcocaggioni.github.io/orazio-ration-optimizer/mobile.html"
+    },
+    {
+      "id": "marimo",
+      "type": "text",
+      "x": -340,
+      "y": 560,
+      "width": 680,
+      "height": 430,
+      "text": "# ⚡ App marimo\n\n## 🇮🇹\nUn notebook reattivo marimo: muovi gli slider della vacca e fabbisogni, razione ottimale e grafici si aggiornano da soli, in tempo reale. Python nel browser via WebAssembly, bilingue IT/EN.\n\n**Per chi:** chi ama esplorare «cosa succede se…» in modo interattivo.\n\n## 🇬🇧 marimo app\nA reactive marimo notebook: move the cow sliders and requirements, optimal ration and charts update by themselves, live. Python in the browser via WebAssembly, bilingual IT/EN.\n\n**For:** interactive what-if exploration.",
+      "color": "6"
+    },
+    {
+      "id": "marimo-link",
+      "type": "link",
+      "x": -260,
+      "y": 1010,
+      "width": 520,
+      "height": 110,
+      "url": "https://marcocaggioni.github.io/orazio-ration-optimizer/marimo/"
+    },
+    {
+      "id": "repo",
+      "type": "text",
+      "x": -340,
+      "y": -900,
+      "width": 680,
+      "height": 300,
+      "text": "# 🗂️ Il repository\n\n## 🇮🇹\nTutto è aperto e strutturato: `legacy/` il QBasic originale, `docs/` l'app web, `notebooks/` i JupyterLite, `marimo/` l'app reattiva, `canvas/` questa mappa (apribile anche in Obsidian).\n\n## 🇬🇧 The repository\nEverything is open and structured: `legacy/` the original QBasic, `docs/` the web app, `notebooks/` JupyterLite, `marimo/` the reactive app, `canvas/` this map (also openable in Obsidian)."
+    },
+    {
+      "id": "repo-link",
+      "type": "link",
+      "x": -260,
+      "y": -580,
+      "width": 520,
+      "height": 110,
+      "url": "https://github.com/marcocaggioni/orazio-ration-optimizer"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-web",
+      "fromNode": "orazio",
+      "toNode": "web",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "lo strumento principale · the main tool"
+    },
+    {
+      "id": "e-dos",
+      "fromNode": "orazio",
+      "toNode": "dos",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "da dove tutto è cominciato · where it began"
+    },
+    {
+      "id": "e-lite",
+      "fromNode": "orazio",
+      "toNode": "lite",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "la matematica spiegata · the math explained"
+    },
+    {
+      "id": "e-mobile",
+      "fromNode": "orazio",
+      "toNode": "mobile",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "in stalla, dal telefono · in the barn, by phone"
+    },
+    {
+      "id": "e-marimo",
+      "fromNode": "orazio",
+      "toNode": "marimo",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "esplorazione reattiva · reactive exploration"
+    },
+    {
+      "id": "e-repo",
+      "fromNode": "repo",
+      "toNode": "orazio",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "codice aperto · open source"
+    },
+    {
+      "id": "e-dos-web",
+      "fromNode": "dos",
+      "toNode": "web",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "stessa matematica, 40 anni dopo · same math, 40 years on"
+    },
+    {
+      "id": "e-web-mobile",
+      "fromNode": "web",
+      "toNode": "mobile",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "stesso nucleo Pyodide · same Pyodide core"
+    },
+    {
+      "id": "e-lite-marimo",
+      "fromNode": "lite",
+      "toNode": "marimo",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Python interattivo · interactive Python"
+    },
+    {
+      "id": "e-web-lite",
+      "fromNode": "web",
+      "toNode": "lite",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "stesso ration.json · same ration.json"
+    }
+  ]
+}

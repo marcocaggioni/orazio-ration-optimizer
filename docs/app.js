@@ -11,8 +11,11 @@ const I18N = {
   it: {
     subtitle: "Ottimizzatore di razioni per vacche da latte a costo minimo",
     story: "Nel 1986 Claudio Caggioni scrisse in QBasic, per l'Associazione Italiana Allevatori, un programma che formulava la razione più economica con la programmazione lineare. Quarant'anni dopo, l'assistente AI di suo figlio Marco lo ha ritrovato e lo ha riportato in vita come strumento web moderno — stessa matematica, nuova interfaccia. L'esempio precaricato è il suo file salvato NVIT30.ORA: una vacca di 600 kg, 30 litri di latte, 3,5% di grasso.",
+    mapLink: "🗺️ La mappa di Orazio — i cinque modi di usarlo, in un JSON Canvas interattivo →",
     originalLink: "🖥️ Prova l'originale del 1986 — il QBasic di Claudio, nel browser →",
     notebooksLink: "📓 I notebook Jupyter — la matematica spiegata ed eseguita in Python, nel browser →",
+    mobileLink: "📱 Versione mobile — slider grandi, pensata per il telefono in stalla →",
+    marimoLink: "⚡ App marimo — notebook reattivo: muovi gli slider, la razione si aggiorna da sola →",
     cowTitle: "🐄 La vacca — calcolo dei fabbisogni",
     cowHint: "Le stesse formule della routine «CALCOLO FABBISOGNI» (menu 9) del programma originale.",
     weight: "Peso (kg)", milk: "Latte (litri/giorno)", fat: "Grasso (%)",
@@ -47,8 +50,11 @@ const I18N = {
   en: {
     subtitle: "Least-cost dairy cow ration optimizer",
     story: "In 1986 Claudio Caggioni wrote, in QBasic for the Associazione Italiana Allevatori (Italian Breeders' Association), a program that formulated the cheapest ration by linear programming. Forty years later, his son Marco's AI assistant found it again and brought it back to life as a modern web tool — same mathematics, new interface. The preloaded example is his own saved file NVIT30.ORA: a 600 kg cow, 30 litres of milk, 3.5% fat.",
+    mapLink: "🗺️ The Orazio map — the five ways to use it, as an interactive JSON Canvas →",
     originalLink: "🖥️ Try the 1986 original — Claudio's QBasic, in your browser →",
     notebooksLink: "📓 The Jupyter notebooks — the mathematics explained and run in Python, in your browser →",
+    mobileLink: "📱 Mobile version — big sliders, made for the phone in the barn →",
+    marimoLink: "⚡ marimo app — reactive notebook: move the sliders, the ration updates itself →",
     cowTitle: "🐄 The cow — requirement calculation",
     cowHint: "The very formulas from the original program's “CALCOLO FABBISOGNI” routine (menu 9).",
     weight: "Weight (kg)", milk: "Milk (litres/day)", fat: "Fat (%)",
