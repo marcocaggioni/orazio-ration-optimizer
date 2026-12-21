@@ -29,6 +29,9 @@ const I18N = {
     addIngredient: "+ Aggiungi ingrediente", reset: "↺ Ripristina l'esempio NVIT30",
     resultTitle: "🥛 La razione ottimale",
     solve: "Ottimizza la razione",
+    printPdf: "🖨️ Stampa PDF",
+    pdfTitle: "Orazio — La razione ottimale",
+    pdfDate: "Generato il",
     stability: "Analisi della soluzione",
     stabilityTitle: "📐 Analisi della soluzione — prezzi ombra",
     stabilityHint: "Le tre analisi del programma originale del 1986, calcolate sulla soluzione ottimale qui sopra. Se modifichi i dati, ottimizza di nuovo prima di leggerle.",
@@ -84,6 +87,9 @@ const I18N = {
     addIngredient: "+ Add ingredient", reset: "↺ Restore the NVIT30 example",
     resultTitle: "🥛 The optimal ration",
     solve: "Optimize the ration",
+    printPdf: "🖨️ Print PDF",
+    pdfTitle: "Orazio — The optimal ration",
+    pdfDate: "Generated on",
     stability: "Analysis of the solution",
     stabilityTitle: "📐 Analysis of the solution — shadow prices",
     stabilityHint: "The three analyses from the original 1986 program, computed on the optimal solution above. If you change the inputs, optimize again before reading them.",
@@ -159,6 +165,8 @@ function markStale() {
   lastStability = null;
   const btn = document.querySelector("#stability");
   if (btn) btn.disabled = true;
+  const pdfBtn = document.querySelector("#print-pdf");
+  if (pdfBtn) pdfBtn.disabled = true;
   const panel = document.querySelector("#stability-panel");
   if (panel && panel.innerHTML) {
     panel.innerHTML = `<p class="hint">${I18N[lang].stabilityStale}</p>`;
@@ -373,9 +381,11 @@ async function solve() {
     lastModel = res.feasible ? model : null;
     lastStability = null;
     $("#stability").disabled = !res.feasible;
+    $("#print-pdf").disabled = !res.feasible;
     $("#stability-panel").innerHTML = "";
     renderResult(res);
   } catch (e) {
+    $("#print-pdf").disabled = true;
     box.innerHTML = `<p class="bad">${t().infeasible}</p>`;
     console.error(e);
   }
@@ -523,6 +533,225 @@ function renderStability() {
       <tbody>${shadowRows}</tbody></table>`;
 }
 
+/* --- PDF report (issue #14) ---
+   Hand-rolled minimal PDF writer: no new dependency for one
+   report, in the same spirit as the hand-rolled SVG donut.
+   Standard Helvetica fonts with WinAnsi encoding cover the
+   Italian accents; symbols outside WinAnsi (≤, ≥, ✓, emoji)
+   are mapped to plain text or dropped by pdfText(). The same
+   writer is duplicated in docs/mobile.html, which is a
+   standalone single-file app. */
+const PDF_WINANSI = { "À": 0xC0, "Á": 0xC1, "È": 0xC8, "É": 0xC9, "Ì": 0xCC,
+  "Ò": 0xD2, "Ù": 0xD9, "à": 0xE0, "á": 0xE1, "è": 0xE8, "é": 0xE9, "ì": 0xEC,
+  "ò": 0xF2, "ù": 0xF9, "©": 0xA9, "·": 0xB7, "—": 0x97, "–": 0x96, "‘": 0x91,
+  "’": 0x92, "“": 0x93, "”": 0x94, "«": 0xAB, "»": 0xBB, "°": 0xB0 };
+function pdfText(s) {
+  return String(s)
+    .replace(/≤/g, "<=").replace(/≥/g, ">=")
+    .replace(/✓/g, "OK").replace(/✗/g, "X")
+    .replace(/[^\x20-\x7EÀ-ÿ©·—–‘’“”«»°]/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+function createPdfDoc() {
+  const W = 595.28, H = 841.89, M = 48, CW = W - 2 * M;
+  const INK = "0.17 0.14 0.09 rg", GREEN = "0.29 0.49 0.18 rg",
+    GREY = "0.35 0.31 0.23 rg";
+  const pages = [];
+  let ops = [], y = H - M;
+  const estW = (s, size, bold) => pdfText(s).length * size * (bold ? 0.53 : 0.50);
+  function newPage() { pages.push(ops); ops = []; y = H - M; }
+  function ensure(h) { if (y - h < M) newPage(); }
+  function drawText(s, x, size, bold, color) {
+    const esc = pdfText(s).replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    ops.push(`BT ${color} /${bold ? "F2" : "F1"} ${size} Tf ` +
+      `${x.toFixed(1)} ${y.toFixed(1)} Td (${esc}) Tj ET`);
+  }
+  function line(str, { size = 11, bold = false, color = INK, gap = 6 } = {}) {
+    ensure(size + gap);
+    drawText(str, M, size, bold, color);
+    y -= size + gap;
+  }
+  function para(str, { size = 10, bold = false, color = INK, gap = 8 } = {}) {
+    const words = pdfText(str).split(" ");
+    let cur = "";
+    const flush = () => { if (cur) { line(cur, { size, bold, color, gap: 3 }); cur = ""; } };
+    for (const w of words) {
+      const cand = cur ? cur + " " + w : w;
+      if (estW(cand, size, bold) <= CW || !cur) cur = cand;
+      else { flush(); cur = w; }
+    }
+    flush();
+    y -= gap;
+  }
+  function rule(gap = 12) {
+    ensure(gap + 2);
+    ops.push(`0.85 0.80 0.70 RG 0.7 w ${M} ${y.toFixed(1)} m ` +
+      `${(W - M).toFixed(1)} ${y.toFixed(1)} l S`);
+    y -= gap;
+  }
+  function table(headers, rows, widths, aligns, boldLast = false) {
+    const size = 9.5, rowH = 15;
+    const xs = []; let x = M;
+    widths.forEach((w) => { xs.push(x); x += w; });
+    const drawRow = (cells, bold) => {
+      cells.forEach((c, i) => {
+        let s = pdfText(c);
+        const maxW = widths[i] + 6;
+        if (estW(s, size, bold) > maxW) {
+          while (s.length && estW(s + "...", size, bold) > maxW) s = s.slice(0, -1);
+          s += "...";
+        }
+        const cx = aligns[i] === "r"
+          ? xs[i] + widths[i] - estW(s, size, bold) - 4 : xs[i] + 2;
+        drawText(s, cx, size, bold, INK);
+      });
+      y -= rowH;
+    };
+    const header = () => {
+      ensure(rowH * 2);
+      drawRow(headers, true);
+      ops.push(`0.29 0.49 0.18 RG 1 w ${M} ${(y + 4).toFixed(1)} m ` +
+        `${(W - M).toFixed(1)} ${(y + 4).toFixed(1)} l S`);
+      y -= 4;
+    };
+    header();
+    rows.forEach((r, i) => {
+      if (y - rowH < M) { newPage(); header(); }
+      drawRow(r, boldLast && i === rows.length - 1);
+    });
+    y -= 8;
+  }
+  function finish() {
+    pages.push(ops);
+    const objects = [];
+    const pageIds = [], contentIds = [];
+    let nextId = 5;
+    pages.forEach(() => { pageIds.push(nextId++); contentIds.push(nextId++); });
+    objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objects[2] = `<< /Type /Pages /Kids [${pageIds.map((i) => i + " 0 R").join(" ")}] /Count ${pages.length} >>`;
+    objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach((pageOps, i) => {
+      objects[pageIds[i]] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] ` +
+        `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentIds[i]} 0 R >>`;
+      objects[contentIds[i]] = { stream: pageOps.join("\n") };
+    });
+    const enc = (s) => {
+      const b = [];
+      for (const ch of s) {
+        const c = ch.codePointAt(0);
+        b.push(PDF_WINANSI[ch] ?? (c < 256 ? c : 0x3F));
+      }
+      return new Uint8Array(b);
+    };
+    const chunks = []; let len = 0;
+    const push = (bytes) => { chunks.push(bytes); len += bytes.length; };
+    push(enc("%PDF-1.4\n"));
+    const offsets = [0];
+    for (let i = 1; i < nextId; i++) {
+      offsets[i] = len;
+      const o = objects[i];
+      if (o && o.stream !== undefined) {
+        const sb = enc(o.stream);
+        push(enc(`${i} 0 obj\n<< /Length ${sb.length} >>\nstream\n`));
+        push(sb);
+        push(enc("\nendstream\nendobj\n"));
+      } else {
+        push(enc(`${i} 0 obj\n${o}\nendobj\n`));
+      }
+    }
+    const xrefPos = len;
+    let xref = `xref\n0 ${nextId}\n0000000000 65535 f \n`;
+    for (let i = 1; i < nextId; i++) {
+      xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    push(enc(xref));
+    push(enc(`trailer\n<< /Size ${nextId} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`));
+    const out = new Uint8Array(len);
+    let p = 0;
+    chunks.forEach((c) => { out.set(c, p); p += c.length; });
+    return out;
+  }
+  return { line, para, rule, table, finish, GREEN, GREY };
+}
+
+function printPdf() {
+  if (!lastResult || !lastModel) return;
+  const rows = lastResult.filter((r) => r.kg > 1e-6)
+    .sort((a, b) => b.kg - a.kg);
+  if (!rows.length) return;
+  const totalKg = rows.reduce((s, r) => s + r.kg, 0);
+  const totalCost = rows.reduce((s, r) => s + r.kg * r.ing.price, 0);
+  const doc = createPdfDoc();
+  doc.line(t().pdfTitle, { size: 20, bold: true, color: doc.GREEN, gap: 4 });
+  doc.line(`${t().pdfDate} ${new Date().toLocaleString(lang === "it" ? "it-IT" : "en-GB")}`,
+    { size: 9.5, color: doc.GREY, gap: 2 });
+  doc.rule(14);
+  doc.line(t().cowTitle, { size: 13, bold: true, gap: 4 });
+  doc.para(`${t().weight}: ${fmt(+$("#cow-weight").value || 0, 0)} kg · ` +
+    `${t().milk}: ${fmt(+$("#cow-milk").value || 0, 1)} · ` +
+    `${t().fat}: ${fmt(+$("#cow-fat").value || 0, 1)} %`, { size: 10.5 });
+  doc.line(t().resultTitle, { size: 13, bold: true, gap: 4 });
+  doc.table([t().colIngredient, t().colKg, "%", t().colCost],
+    rows.map((r) => [ingredientLabel(r.ing), fmt(r.kg),
+      fmt(100 * r.kg / totalKg, 1), fmt(r.kg * r.ing.price, 0)])
+      .concat([[t().total, fmt(totalKg), fmt(100, 1), fmt(totalCost, 0)]]),
+    [210, 90, 70, 129.28], ["l", "r", "r", "r"], true);
+  doc.line(`${t().totalCost}: ${fmt(totalCost, 0)} ${t().perDay} (${fmt(totalKg)} kg)`,
+    { size: 12, bold: true, gap: 8 });
+  doc.line(t().nutrientCheck, { size: 13, bold: true, gap: 4 });
+  doc.table([t().nutrient, t().total, t().boundCol, ""],
+    state.constraints.map((c) => {
+      const total = lastResult.reduce((s, r) => s + r.kg * (+r.ing[c.key] || 0), 0);
+      const ok = c.sense === "max" ? total <= c.bound + 1e-6 : total >= c.bound - 1e-6;
+      return [t().nutrientNames[c.key], fmt(total),
+        `${c.sense === "max" ? "≤" : "≥"} ${fmt(c.bound)} ${t().units[c.key]}`,
+        ok ? "✓" : "✗"];
+    }),
+    [210, 90, 129.28, 70], ["l", "r", "l", "r"]);
+  const s = lastStability;
+  if (s && s.feasible) {
+    const name = (i) => ingredientLabel(state.ingredients[i]);
+    doc.line(t().stabilityTitle, { size: 13, bold: true, gap: 4 });
+    doc.para(t().stabilityHint, { size: 9.5 });
+    doc.line(t().entryTitle, { size: 11.5, bold: true, gap: 3 });
+    doc.para(t().entryHint, { size: 9 });
+    if (s.entry.length) {
+      doc.table([t().colIngredient, t().colCurrentPrice, t().colThreshold],
+        s.entry.map((e) => [name(e.index), fmt(e.price, 1), fmt(e.threshold, 1)]),
+        [210, 140, 149.28], ["l", "r", "r"]);
+    } else {
+      doc.para(t().entryNone, { size: 10 });
+    }
+    doc.line(t().rangeTitle, { size: 11.5, bold: true, gap: 3 });
+    doc.para(t().rangeHint, { size: 9 });
+    doc.table([t().colIngredient, t().colCurrentPrice, t().colDecreasesTo, t().colIncreasesTo],
+      s.ranges.map((r) => [name(r.index), fmt(r.price, 1),
+        r.low == null ? "—" : (r.low_open ? "≤ " : "") + fmt(r.low, 1),
+        r.high == null ? "—" : (r.high_open ? "≥ " : "") + fmt(r.high, 1)]),
+      [170, 110, 110, 109.28], ["l", "r", "r", "r"]);
+    doc.line(t().shadowTitle, { size: 11.5, bold: true, gap: 3 });
+    doc.para(t().shadowHint, { size: 9 });
+    doc.table([t().nutrient, t().total, t().boundCol, t().colStatus, t().colShadow],
+      s.shadow.map((c) => [t().nutrientNames[c.key], fmt(c.total),
+        `${c.sense === "max" ? "≤" : "≥"} ${fmt(c.bound)}`,
+        c.binding ? t().binding : t().slack, fmt(c.shadow, 1)]),
+      [140, 75, 85, 75, 124.28], ["l", "r", "l", "l", "r"]);
+  }
+  doc.rule(10);
+  doc.para(t().footer, { size: 8.5, color: doc.GREY });
+  const blob = new Blob([doc.finish()], { type: "application/pdf" });
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${lang === "it" ? "orazio-razione" : "orazio-ration"}-${stamp}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -563,6 +792,7 @@ $("#reset").addEventListener("click", () => {
   renderConstraints(); renderIngredients(); solve();
 });
 $("#solve").addEventListener("click", solve);
+$("#print-pdf").addEventListener("click", printPdf);
 $("#stability").addEventListener("click", stability);
 
 applyLanguage();
